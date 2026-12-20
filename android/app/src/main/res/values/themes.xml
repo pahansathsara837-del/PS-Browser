@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.PSBrowser" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/psb_accent</item>
+        <item name="colorSecondary">@color/psb_accent2</item>
+        <item name="android:windowBackground">@color/psb_bg</item>
+        <item name="android:statusBarColor">@color/psb_bg</item>
+        <item name="android:navigationBarColor">@color/psb_surface</item>
+    </style>
+</resources>

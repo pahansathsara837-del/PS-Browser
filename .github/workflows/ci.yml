@@ -1,0 +1,64 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: windows
+      - name: core tests
+        working-directory: windows
+        run: cargo test -p psb-core
+      - name: ui script syntax
+        run: node --check windows/ui/app.js && node --check site/main.js
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: windows
+      - name: fmt
+        working-directory: windows
+        run: cargo fmt --all --check
+      - name: clippy
+        working-directory: windows
+        run: cargo clippy --release --all-targets -- -D warnings
+      - name: build
+        working-directory: windows
+        run: cargo build --release
+      - name: size
+        shell: pwsh
+        run: |
+          $size = (Get-Item windows/target/release/psb.exe).Length
+          "psb.exe: {0:N2} MB" -f ($size / 1MB)
+          if ($size -gt 50MB) { throw "over the 50 MB cap" }
+      - name: smoke test
+        shell: pwsh
+        run: ./tools/smoke.ps1 -Exe windows/target/release/psb.exe -Out smoke
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: psb-windows
+          path: |
+            windows/target/release/psb.exe
+            smoke/
+          if-no-files-found: warn

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="psb_bg">#080B12</color>
+    <color name="psb_surface">#0F131D</color>
+    <color name="psb_elevated">#161B2A</color>
+    <color name="psb_hairline">#232B40</color>
+    <color name="psb_text">#E8ECF4</color>
+    <color name="psb_muted">#8B95AD</color>
+    <color name="psb_accent">#3B82F6</color>
+    <color name="psb_accent2">#06B6D4</color>
+    <color name="psb_private">#8B5CF6</color>
+    <color name="psb_danger">#F43F5E</color>
+</resources>

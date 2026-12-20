@@ -1,0 +1,9 @@
+/windows/target/
+/site/_site/
+/android/.gradle/
+/android/app/build/
+/android/local.properties
+*.apk
+*.keystore
+*.bmp
+__pycache__/

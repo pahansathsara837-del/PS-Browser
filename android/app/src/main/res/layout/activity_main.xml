@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/psb_bg"
+    android:orientation="vertical">
+
+    <!-- Top Address & Controls Bar -->
+    <LinearLayout
+        android:id="@+id/topBar"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:background="@color/psb_surface"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="8dp">
+
+        <Button
+            android:id="@+id/btnShield"
+            style="?android:attr/borderlessButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:minWidth="42dp"
+            android:paddingHorizontal="8dp"
+            android:text="0"
+            android:textColor="@color/psb_accent"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/urlBar"
+            android:layout_width="0dp"
+            android:layout_height="36dp"
+            android:layout_marginHorizontal="6dp"
+            android:layout_weight="1"
+            android:background="@color/psb_elevated"
+            android:hint="Search or enter address"
+            android:imeOptions="actionGo"
+            android:inputType="textUri"
+            android:paddingHorizontal="12dp"
+            android:selectAllOnFocus="true"
+            android:singleLine="true"
+            android:textColor="@color/psb_text"
+            android:textColorHint="@color/psb_muted"
+            android:textSize="14sp" />
+
+        <Button
+            android:id="@+id/btnTabs"
+            style="?android:attr/borderlessButtonStyle"
+            android:layout_width="42dp"
+            android:layout_height="36dp"
+            android:minWidth="42dp"
+            android:text="1"
+            android:textColor="@color/psb_text"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnMenu"
+            style="?android:attr/borderlessButtonStyle"
+            android:layout_width="40dp"
+            android:layout_height="36dp"
+            android:minWidth="40dp"
+            android:text="⋮"
+            android:textColor="@color/psb_text"
+            android:textSize="18sp" />
+    </LinearLayout>
+
+    <!-- Workspace Strip -->
+    <LinearLayout
+        android:id="@+id/workspaceBar"
+        android:layout_width="match_parent"
+        android:layout_height="34dp"
+        android:background="@color/psb_surface"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="10dp">
+
+        <Button
+            android:id="@+id/wsPersonal"
+            style="?android:attr/borderlessButtonStyle"
+            android:layout_width="0dp"
+            android:layout_height="28dp"
+            android:layout_weight="1"
+            android:text="Personal"
+            android:textAllCaps="false"
+            android:textColor="@color/psb_accent"
+            android:textSize="12sp" />
+
+        <Button
+            android:id="@+id/wsWork"
+            style="?android:attr/borderlessButtonStyle"
+            android:layout_width="0dp"
+            android:layout_height="28dp"
+            android:layout_weight="1"
+            android:text="Work"
+            android:textAllCaps="false"
+            android:textColor="@color/psb_muted"
+            android:textSize="12sp" />
+
+        <Button
+            android:id="@+id/wsDev"
+            style="?android:attr/borderlessButtonStyle"
+            android:layout_width="0dp"
+            android:layout_height="28dp"
+            android:layout_weight="1"
+            android:text="Dev"
+            android:textAllCaps="false"
+            android:textColor="@color/psb_muted"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <ProgressBar
+        android:id="@+id/progressBar"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="2dp"
+        android:max="100"
+        android:progressTint="@color/psb_accent2"
+        android:visibility="gone" />
+
+    <FrameLayout
+        android:id="@+id/webContainer"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@color/psb_bg" />
+</LinearLayout>
