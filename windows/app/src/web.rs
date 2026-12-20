@@ -10,9 +10,9 @@ use crate::paths;
 
 pub const BG: COREWEBVIEW2_COLOR = COREWEBVIEW2_COLOR {
     A: 255,
-    R: 8,
-    G: 11,
-    B: 18,
+    R: 11,
+    G: 10,
+    B: 16,
 };
 
 pub fn hs(s: &str) -> HSTRING {

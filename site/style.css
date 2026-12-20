@@ -1,13 +1,13 @@
 :root {
-  --bg: #080b12;
-  --surface: #0f131d;
-  --elevated: #161b2a;
-  --hairline: #232b40;
-  --text: #e8ecf4;
-  --muted: #8b95ad;
-  --dim: #5b657d;
-  --accent: #3b82f6;
-  --accent2: #06b6d4;
+  --bg: #0b0a10;
+  --surface: #13111c;
+  --elevated: #1b1828;
+  --hairline: #2a253d;
+  --text: #f0edf7;
+  --muted: #9a92b0;
+  --dim: #6c6482;
+  --accent: #fa1e4e;
+  --accent2: #8b5cf6;
   --ease: cubic-bezier(.2, .8, .2, 1);
   --spring: cubic-bezier(.34, 1.4, .5, 1);
   --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
@@ -41,19 +41,19 @@ kbd {
   border: 1px solid var(--hairline); border-bottom-width: 2px; border-radius: 6px;
   line-height: 1.45;
 }
-::selection { background: rgba(59, 130, 246, .28); }
+::selection { background: rgba(250, 30, 78, .28); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
 
 .backdrop { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
 .glow { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .5; }
-.g1 { width: 46vw; height: 46vw; left: -12vw; top: -18vw; background: radial-gradient(circle, rgba(59, 130, 246, .28), transparent 65%); animation: drift 22s ease-in-out infinite alternate; }
-.g2 { width: 40vw; height: 40vw; right: -14vw; top: 8vh; background: radial-gradient(circle, rgba(6, 182, 212, .24), transparent 65%); animation: drift 26s ease-in-out infinite alternate-reverse; }
+.g1 { width: 46vw; height: 46vw; left: -12vw; top: -18vw; background: radial-gradient(circle, rgba(250, 30, 78, .28), transparent 65%); animation: drift 22s ease-in-out infinite alternate; }
+.g2 { width: 40vw; height: 40vw; right: -14vw; top: 8vh; background: radial-gradient(circle, rgba(139, 92, 246, .26), transparent 65%); animation: drift 26s ease-in-out infinite alternate-reverse; }
 @keyframes drift { to { transform: translate(6vw, 8vh) scale(1.12); } }
 .grid {
   position: absolute; left: -50%; right: -50%; bottom: -10vh; height: 70vh;
   background-image:
-    linear-gradient(rgba(59, 130, 246, .09) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(59, 130, 246, .09) 1px, transparent 1px);
+    linear-gradient(rgba(250, 30, 78, .09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(250, 30, 78, .09) 1px, transparent 1px);
   background-size: 64px 64px;
   transform: perspective(520px) rotateX(62deg);
   transform-origin: center bottom;

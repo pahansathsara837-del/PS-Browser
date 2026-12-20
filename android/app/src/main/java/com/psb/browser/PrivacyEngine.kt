@@ -136,7 +136,8 @@ class PrivacyEngine(context: Context) {
 
     fun resolveInput(input: String, engineId: String): String {
         val q = input.trim()
-        if (q.isEmpty()) return "about:blank"
+        if (q.isEmpty()) return "file:///android_asset/start.html"
+        if (q.startsWith("file:///android_asset/")) return q
         if (q.startsWith("http://") || q.startsWith("https://")) return q
         if (!q.contains(' ') && q.contains('.')) {
             return "https://$q"

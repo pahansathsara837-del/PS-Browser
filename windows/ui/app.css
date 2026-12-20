@@ -1,15 +1,15 @@
 :root {
-  --bg: #080b12;
-  --surface: #0f131d;
-  --elevated: #161b2a;
-  --hairline: #232b40;
-  --text: #e8ecf4;
-  --muted: #8b95ad;
-  --faint: #5b657d;
-  --accent: #3b82f6;
-  --accent2: #06b6d4;
-  --danger: #f43f5e;
-  --accent-soft: rgba(59, 130, 246, .14);
+  --bg: #0b0a10;
+  --surface: #13111c;
+  --elevated: #1b1828;
+  --hairline: #2a253d;
+  --text: #f0edf7;
+  --muted: #9a92b0;
+  --faint: #6c6482;
+  --accent: #fa1e4e;
+  --accent2: #8b5cf6;
+  --danger: #ff4d6d;
+  --accent-soft: rgba(250, 30, 78, .15);
   --private: #8b5cf6;
 
   --dur-micro: 90ms;
@@ -32,31 +32,31 @@
 }
 
 :root[data-theme="light"] {
-  --bg: #eef1f7;
-  --surface: #f7f9fc;
+  --bg: #f4f2f7;
+  --surface: #faf9fc;
   --elevated: #ffffff;
-  --hairline: #d6dce8;
-  --text: #0f1420;
-  --muted: #586278;
-  --faint: #848ea3;
-  --accent: #2563eb;
-  --accent2: #0891b2;
-  --accent-soft: rgba(37, 99, 235, .10);
+  --hairline: #e2dce8;
+  --text: #14111c;
+  --muted: #615a72;
+  --faint: #8e86a0;
+  --accent: #e11d48;
+  --accent2: #7c3aed;
+  --accent-soft: rgba(225, 29, 72, .10);
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: light) {
   :root[data-theme="system"] {
-    --bg: #eef1f7;
-    --surface: #f7f9fc;
+    --bg: #f4f2f7;
+    --surface: #faf9fc;
     --elevated: #ffffff;
-    --hairline: #d6dce8;
-    --text: #0f1420;
-    --muted: #586278;
-    --faint: #848ea3;
-    --accent: #2563eb;
-    --accent2: #0891b2;
-    --accent-soft: rgba(37, 99, 235, .10);
+    --hairline: #e2dce8;
+    --text: #14111c;
+    --muted: #615a72;
+    --faint: #8e86a0;
+    --accent: #e11d48;
+    --accent2: #7c3aed;
+    --accent-soft: rgba(225, 29, 72, .10);
     color-scheme: light;
   }
 }
@@ -203,13 +203,22 @@ kbd { font: 11px var(--mono); color: var(--faint); padding: 1px 5px; border: 1px
 #snap { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: left top; transition: filter var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out); }
 #app.dim #snap { filter: brightness(.55) saturate(.85); transform: scale(.995); }
 
-#empty { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; color: var(--muted); }
-#empty h1 { margin: 0; font: 300 30px var(--font); letter-spacing: 10px; color: var(--text); text-indent: 10px; }
-#empty p { margin: 0; display: flex; gap: 8px; align-items: center; font-size: 12px; }
+#empty { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px; color: var(--muted); background: radial-gradient(ellipse at 50% 25%, rgba(250, 30, 78, .12), transparent 60%), radial-gradient(ellipse at 80% 80%, rgba(139, 92, 246, .08), transparent 55%); padding: 24px; }
+#empty h1 { margin: 0; font: 300 22px var(--font); letter-spacing: 8px; color: var(--text); text-indent: 8px; }
+#empty p { margin: 4px 0 0; display: flex; gap: 8px; align-items: center; font-size: 12px; }
 #empty p span { color: var(--faint); }
-.psb-mark { position: relative; width: 96px; height: 96px; }
-.psb-mark .halo { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, var(--accent), var(--accent2), transparent 70%, var(--accent)); -webkit-mask: radial-gradient(circle, transparent 38px, #000 40px, #000 46px, transparent 48px); mask: radial-gradient(circle, transparent 38px, #000 40px, #000 46px, transparent 48px); filter: drop-shadow(0 0 12px rgba(59, 130, 246, .4)); animation: spin 9s linear infinite; }
-.psb-mark .core { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; border-radius: 50%; background: var(--text); box-shadow: 0 0 18px rgba(232, 236, 244, .6); animation: breathe 3.2s ease-in-out infinite; }
+.sd-search { width: min(520px, 90vw); height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 14px; border-radius: 22px; background: var(--elevated); outline: 1px solid var(--hairline); box-shadow: 0 10px 32px rgba(0, 0, 0, .35); transition: outline-color var(--dur-fast), box-shadow var(--dur-fast); }
+.sd-search:focus-within { outline-color: var(--accent); box-shadow: 0 10px 32px rgba(250, 30, 78, .18); }
+.sd-search svg { width: 17px; height: 17px; color: var(--accent); }
+.sd-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--text); font: 14px var(--font); user-select: text; }
+.sd-search input::placeholder { color: var(--faint); }
+.sd-grid { display: grid; grid-template-columns: repeat(6, minmax(76px, 92px)); gap: 12px; max-width: 600px; }
+.sd-tile { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 8px; border-radius: 14px; background: color-mix(in srgb, var(--surface) 85%, transparent); outline: 1px solid var(--hairline); color: var(--muted); font-size: 12px; transition: transform var(--dur-fast) var(--ease-out), outline-color var(--dur-fast), background var(--dur-fast), color var(--dur-fast); }
+.sd-tile:hover { transform: translateY(-2px); background: var(--elevated); outline-color: var(--accent); color: var(--text); }
+.sd-ico { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; font: 700 15px var(--font); color: #fff; background: linear-gradient(135deg, var(--c, var(--accent)), color-mix(in srgb, var(--c, var(--accent)) 60%, #000)); box-shadow: 0 6px 16px rgba(0, 0, 0, .35); }
+.psb-mark { position: relative; width: 84px; height: 84px; }
+.psb-mark .halo { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, var(--accent), var(--accent2), transparent 70%, var(--accent)); -webkit-mask: radial-gradient(circle, transparent 32px, #000 34px, #000 40px, transparent 42px); mask: radial-gradient(circle, transparent 32px, #000 34px, #000 40px, transparent 42px); filter: drop-shadow(0 0 16px rgba(250, 30, 78, .5)); animation: spin 9s linear infinite; }
+.psb-mark .core { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; border-radius: 50%; background: var(--text); box-shadow: 0 0 18px rgba(250, 30, 78, .8); animation: breathe 3.2s ease-in-out infinite; }
 @keyframes spin { to { transform: rotate(1turn); } }
 @keyframes breathe { 50% { transform: scale(.7); opacity: .7; } }
 

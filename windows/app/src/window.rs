@@ -24,7 +24,7 @@ use crate::{info, instance};
 
 pub const CLASS: PCWSTR = w!("PSBrowserWindow");
 const PAGES_CLASS: PCWSTR = w!("PSBPages");
-const BG: COLORREF = COLORREF(0x00120B08);
+const BG: COLORREF = COLORREF(0x00100A0B);
 const TIMER_SMOKE_DEADLINE: usize = 7;
 
 pub fn scale(hwnd: HWND) -> f64 {

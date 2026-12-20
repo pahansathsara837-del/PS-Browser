@@ -122,7 +122,20 @@
   <main id="slot">
     <div id="empty">
       <div class="psb-mark"><span class="halo"></span><span class="core"></span></div>
-      <h1>ps browser</h1>
+      <h1>PS BROWSER</h1>
+      <form id="sd-form" class="sd-search">
+        <svg><use href="#i-search"/></svg>
+        <input id="sd-input" placeholder="Search the web or enter address" spellcheck="false" autocomplete="off">
+        <kbd>Ctrl T</kbd>
+      </form>
+      <div class="sd-grid">
+        <button class="sd-tile" data-sd="https://www.google.com"><span class="sd-ico" style="--c:#4285F4">G</span><span>Google</span></button>
+        <button class="sd-tile" data-sd="https://www.youtube.com"><span class="sd-ico" style="--c:#FF0033">▶</span><span>YouTube</span></button>
+        <button class="sd-tile" data-sd="https://github.com"><span class="sd-ico" style="--c:#8B5CF6">GH</span><span>GitHub</span></button>
+        <button class="sd-tile" data-sd="https://chatgpt.com"><span class="sd-ico" style="--c:#10A37F">AI</span><span>ChatGPT</span></button>
+        <button class="sd-tile" data-sd="https://www.wikipedia.org"><span class="sd-ico" style="--c:#9CA3AF">W</span><span>Wikipedia</span></button>
+        <button class="sd-tile" data-sd="https://www.reddit.com"><span class="sd-ico" style="--c:#FF4500">R</span><span>Reddit</span></button>
+      </div>
       <p><kbd>Ctrl T</kbd> new tab <span>·</span> <kbd>Ctrl K</kbd> find a tab <span>·</span> <kbd>Ctrl ,</kbd> settings</p>
     </div>
     <img id="snap" alt="" hidden>

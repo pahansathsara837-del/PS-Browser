@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PS Browser</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 15%,rgba(250,30,78,.18),transparent 60%),radial-gradient(ellipse at 85% 85%,rgba(139,92,246,.12),transparent 55%),#0b0a10;color:#f0edf7;font-family:system-ui,-apple-system,sans-serif}
+.ring{width:68px;height:68px;border-radius:50%;background:conic-gradient(from 0deg,#fa1e4e,#8b5cf6,transparent 72%,#fa1e4e);-webkit-mask:radial-gradient(circle,transparent 24px,#000 26px,#000 32px,transparent 34px);margin-bottom:14px;filter:drop-shadow(0 0 14px rgba(250,30,78,.5))}
+h1{margin:0 0 20px;font-weight:300;font-size:18px;letter-spacing:6px;text-indent:6px}
+form{width:100%;max-width:440px;display:flex;background:#1b1828;border:1px solid #2a253d;border-radius:24px;padding:4px 14px;margin-bottom:24px}
+input{flex:1;background:none;border:0;outline:0;color:#f0edf7;font-size:15px;height:40px}
+input::placeholder{color:#6c6482}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(84px,110px));gap:12px}
+a{text-decoration:none;color:#9a92b0;background:#13111c;border:1px solid #2a253d;border-radius:14px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px}
+a:active{border-color:#fa1e4e;color:#f0edf7}
+.ico{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-weight:700;font-size:15px;color:#fff;background:var(--c,#fa1e4e)}
+</style>
+</head>
+<body>
+<div class="ring"></div>
+<h1>PS BROWSER</h1>
+<form onsubmit="event.preventDefault();var q=document.getElementById('q').value.trim();if(q){location.href=q.includes('.')&&!q.includes(' ')?(q.startsWith('http')?q:'https://'+q):'https://www.google.com/search?q='+encodeURIComponent(q)}">
+  <input id="q" placeholder="Search or enter address" autocomplete="off">
+</form>
+<div class="grid">
+  <a href="https://www.google.com"><span class="ico" style="--c:#4285F4">G</span><span>Google</span></a>
+  <a href="https://www.youtube.com"><span class="ico" style="--c:#FF0033">&#9654;</span><span>YouTube</span></a>
+  <a href="https://github.com"><span class="ico" style="--c:#8B5CF6">GH</span><span>GitHub</span></a>
+  <a href="https://chatgpt.com"><span class="ico" style="--c:#10A37F">AI</span><span>ChatGPT</span></a>
+  <a href="https://www.wikipedia.org"><span class="ico" style="--c:#6B7280">W</span><span>Wikipedia</span></a>
+  <a href="https://www.reddit.com"><span class="ico" style="--c:#FF4500">R</span><span>Reddit</span></a>
+</div>
+</body>
+</html>

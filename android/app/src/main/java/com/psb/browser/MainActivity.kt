@@ -127,7 +127,7 @@ class MainActivity : AppCompatActivity() {
             }
         })
 
-        val initial = intent?.dataString ?: "https://www.google.com"
+        val initial = intent?.dataString ?: "file:///android_asset/start.html"
         openTab(initial, privateTab = false)
     }
 
@@ -300,7 +300,7 @@ class MainActivity : AppCompatActivity() {
         removed.webView.destroy()
         val wsTabs = tabs.filter { it.workspace == activeWorkspace }
         if (wsTabs.isEmpty()) {
-            openTab("https://www.google.com", privateTab = false)
+            openTab("file:///android_asset/start.html", privateTab = false)
         } else if (activeId == id) {
             selectTab(wsTabs.last().id)
         } else {
@@ -317,7 +317,7 @@ class MainActivity : AppCompatActivity() {
         wsDev.setTextColor(if (name == "Dev") accent else muted)
         val wsTabs = tabs.filter { it.workspace == activeWorkspace }
         if (wsTabs.isEmpty()) {
-            openTab("https://www.google.com", privateTab = false)
+            openTab("file:///android_asset/start.html", privateTab = false)
         } else {
             selectTab(wsTabs.last().id)
         }
@@ -334,7 +334,7 @@ class MainActivity : AppCompatActivity() {
     private fun updateTopBar() {
         val tab = activeTab()
         if (tab != null && !urlBar.hasFocus()) {
-            urlBar.setText(tab.url)
+            urlBar.setText(if (tab.url.startsWith("file:///android_asset/")) "" else tab.url)
         }
         val wsCount = tabs.count { it.workspace == activeWorkspace }
         btnTabs.text = wsCount.toString()
@@ -373,7 +373,7 @@ class MainActivity : AppCompatActivity() {
         AlertDialog.Builder(this)
             .setTitle("$activeWorkspace Tabs (${wsTabs.size})")
             .setItems(labels) { _, which -> selectTab(wsTabs[which].id) }
-            .setPositiveButton("New Tab") { _, _ -> openTab("https://www.google.com", false) }
+            .setPositiveButton("New Tab") { _, _ -> openTab("file:///android_asset/start.html", false) }
             .setNeutralButton("Private Tab") { _, _ -> openTab("https://duckduckgo.com", true) }
             .setNegativeButton("Close Current") { _, _ -> activeTab()?.let { closeTab(it.id) } }
             .show()

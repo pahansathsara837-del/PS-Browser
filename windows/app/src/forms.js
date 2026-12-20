@@ -54,7 +54,7 @@
   }
 
   const isInput = (el) => el instanceof HTMLInputElement;
-  const isPass = (el) => isInput(el) && el.type === 'password';
+  const isPass = (el) => isInput(el) && (el.type === 'password' || el.autocomplete === 'current-password' || el.autocomplete === 'new-password');
   const hint = /user|login|email|mail|account|identifier|phone/i;
   const isUser = (el) => isInput(el) && /^(text|email|tel)?$/.test(el.type) &&
     (el.type === 'email' || el.autocomplete === 'username' ||
@@ -66,7 +66,7 @@
   }
 
   const scope = (el) => (el && el.form) || document;
-  const passwords = (root) => [...root.querySelectorAll('input[type=password]')].filter(visible);
+  const passwords = (root) => [...root.querySelectorAll('input')].filter((el) => isPass(el) && visible(el));
 
   function userFor(pass) {
     const inputs = [...scope(pass).querySelectorAll('input')];
@@ -98,21 +98,21 @@
   const hostStyle = host.style;
   const root = host.attachShadow({ mode: 'closed' });
   root.innerHTML = `<style>
-      .m{min-width:220px;max-width:360px;padding:5px;border-radius:10px;background:#10121a;color:#e6e9f2;
+      .m{min-width:220px;max-width:360px;padding:5px;border-radius:10px;background:#13111c;color:#f0edf7;
         font:13px/1.3 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
-        box-shadow:0 0 0 1px #232838,0 14px 40px rgba(0,0,0,.5),0 0 24px rgba(0,224,255,.08);
+        box-shadow:0 0 0 1px #2a253d,0 14px 40px rgba(0,0,0,.55),0 0 24px rgba(250,30,78,.12);
         animation:in .14s cubic-bezier(.16,1,.3,1)}
       @keyframes in{from{opacity:0;transform:translateY(-4px)}}
       button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;
         height:36px;padding:0 10px;border-radius:7px;cursor:default}
-      button:hover,button:focus-visible{background:#161b2a;box-shadow:inset 2px 0 0 #3b82f6}
+      button:hover,button:focus-visible{background:#1b1828;box-shadow:inset 2px 0 0 #fa1e4e}
       .u{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-      .s{font:11px "Cascadia Mono",Consolas,monospace;color:#5b6377}
+      .s{font:11px "Cascadia Mono",Consolas,monospace;color:#6c6482}
       .k{width:16px;height:16px;flex:none;border-radius:50%;
-        background:conic-gradient(from 200deg,#3b82f6,#06b6d4,#3b82f6);
+        background:conic-gradient(from 200deg,#fa1e4e,#8b5cf6,#fa1e4e);
         -webkit-mask:radial-gradient(circle,transparent 4px,#000 4.6px)}
-      .x{color:#8b93a7}
-      hr{border:0;height:1px;margin:4px 6px;background:#232838}
+      .x{color:#9a92b0}
+      hr{border:0;height:1px;margin:4px 6px;background:#2a253d}
     </style><div class="m"></div>`;
   const menu = root.querySelector('.m');
   on(menu, 'mousedown', (e) => prevent(e));

@@ -1089,6 +1089,14 @@ $('#open-passwords').onclick = () => send({ t: 'cmd', name: 'passwords' });
 $('#pw-btn').onclick = () => send({ t: 'cmd', name: 'passwords' });
 $('#dl-btn').onclick = () => send({ t: 'cmd', name: 'downloads' });
 $('#shot-btn').onclick = () => send({ t: 'cmd', name: 'screenshot' });
+$('#sd-form')?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const q = $('#sd-input').value.trim();
+  if (!q) return;
+  $('#sd-input').value = '';
+  send({ t: 'nav', input: q, mode: 'new' });
+});
+for (const b of $$('[data-sd]')) b.addEventListener('click', () => send({ t: 'nav', input: b.dataset.sd, mode: 'new' }));
 for (const b of $$('[data-offer]')) b.addEventListener('click', () => send({ t: 'pw', op: 'offer', act: b.dataset.offer }));
 for (const b of $$('[data-perm]')) b.addEventListener('click', () => send({ t: 'perm', decision: b.dataset.perm }));
 
