@@ -150,11 +150,7 @@ fn register(exe: &Path) {
     );
     set(&caps, Some("ApplicationIcon"), &icon);
     for scheme in ["http", "https"] {
-        set(
-            &format!(r"{caps}\URLAssociations"),
-            Some(scheme),
-            "PSBHTML",
-        );
+        set(&format!(r"{caps}\URLAssociations"), Some(scheme), "PSBHTML");
     }
     for ext in [".htm", ".html", ".xhtml", ".svg", ".pdf"] {
         set(&format!(r"{caps}\FileAssociations"), Some(ext), "PSBHTML");
@@ -267,7 +263,9 @@ pub fn uninstall() -> i32 {
     let wipe = unsafe {
         MessageBoxW(
             None,
-            &hs("PS Browser was removed. Also delete your PS Browser history, settings and site data?"),
+            &hs(
+                "PS Browser was removed. Also delete your PS Browser history, settings and site data?",
+            ),
             &hs(info::APP_NAME),
             MB_YESNO | MB_ICONQUESTION,
         )

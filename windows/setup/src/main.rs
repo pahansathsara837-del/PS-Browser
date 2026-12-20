@@ -44,7 +44,9 @@ mod win {
 
     fn create_shortcut(target: &Path, link: &Path) {
         unsafe {
-            if let Ok(sl) = CoCreateInstance::<_, IShellLinkW>(&ShellLink, None, CLSCTX_INPROC_SERVER) {
+            if let Ok(sl) =
+                CoCreateInstance::<_, IShellLinkW>(&ShellLink, None, CLSCTX_INPROC_SERVER)
+            {
                 let _ = sl.SetPath(&hs(&target.to_string_lossy()));
                 let _ = sl.SetDescription(&hs("PS Browser — Fast, Private Web Browser"));
                 let _ = sl.SetIconLocation(&hs(&target.to_string_lossy()), 0);
@@ -75,7 +77,10 @@ mod win {
 
         if let Err(e) = std::fs::create_dir_all(&dir) {
             if !silent {
-                msg(&format!("Could not create install folder:\n{e}"), MB_OK | MB_ICONERROR);
+                msg(
+                    &format!("Could not create install folder:\n{e}"),
+                    MB_OK | MB_ICONERROR,
+                );
             }
             return 1;
         }

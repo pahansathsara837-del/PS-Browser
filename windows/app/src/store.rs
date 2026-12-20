@@ -1,8 +1,8 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use psb_core::history::Entry;
+use serde::{Deserialize, Serialize, de::DeserializeOwned};
 
 use crate::log::log;
 use crate::paths;

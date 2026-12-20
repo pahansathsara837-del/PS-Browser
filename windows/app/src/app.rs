@@ -955,7 +955,11 @@ pub fn main() -> i32 {
     if app.settings.workspaces.is_empty() {
         app.settings.workspaces = vec!["Personal".into(), "Work".into(), "Dev".into()];
     }
-    if !app.settings.workspaces.contains(&app.settings.active_workspace) {
+    if !app
+        .settings
+        .workspaces
+        .contains(&app.settings.active_workspace)
+    {
         app.settings.active_workspace = app.settings.workspaces[0].clone();
     }
     app.privacy_sync();
