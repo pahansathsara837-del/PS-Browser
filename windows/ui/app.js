@@ -354,6 +354,7 @@ function render() {
   renderTabs();
   renderNav();
   renderSettings();
+  renderSpeedDial();
   if (overlay === 'downloads') renderDownloads();
   if (state.app.askInstall && !installShown) {
     installShown = true;
@@ -1096,7 +1097,90 @@ $('#sd-form')?.addEventListener('submit', (e) => {
   $('#sd-input').value = '';
   send({ t: 'nav', input: q, mode: 'new' });
 });
-for (const b of $$('[data-sd]')) b.addEventListener('click', () => send({ t: 'nav', input: b.dataset.sd, mode: 'new' }));
+
+let sdEditIndex = -1;
+function hostFromUrl(u) {
+  try { return new URL(u).hostname; } catch { return ''; }
+}
+
+function renderSpeedDial() {
+  const grid = $('#sd-grid');
+  if (!grid) return;
+  const list = (state.settings.shortcuts || []).slice(0, 6);
+  grid.innerHTML = list.map((sc, i) => {
+    const h = hostFromUrl(sc.url);
+    const ch = (sc.name || h || '?')[0].toUpperCase();
+    const fav = h ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(h)}&sz=64` : '';
+    const ico = fav
+      ? `<span class="sd-ico"><img src="${esc(fav)}" alt="" data-fallback="${esc(ch)}"></span>`
+      : `<span class="sd-ico fallback">${esc(ch)}</span>`;
+    return `<div class="sd-tile" role="button" tabindex="0" data-sd-i="${i}">${ico}<button class="sd-edit" data-sd-edit="${i}" title="Edit">${svg('edit')}</button><span>${esc(sc.name || h)}</span></div>`;
+  }).join('') + (list.length < 6 ? `<button class="sd-tile sd-add" id="sd-add-btn"><span class="sd-ico">${svg('plus')}</span><span>Add</span></button>` : '');
+
+  for (const img of $$('img[data-fallback]', grid)) {
+    img.addEventListener('error', () => {
+      const p = img.parentElement;
+      if (p) {
+        p.classList.add('fallback');
+        p.textContent = img.dataset.fallback || '?';
+      }
+    });
+  }
+}
+
+function openSdModal(index) {
+  const list = state.settings.shortcuts || [];
+  if (index < 0 && list.length >= 6) return toast('Maximum 6 shortcuts allowed');
+  sdEditIndex = index;
+  const sc = index >= 0 ? list[index] : null;
+  $('#sd-modal-title').textContent = sc ? 'Edit shortcut' : 'Add shortcut';
+  $('#sd-name').value = sc ? sc.name : '';
+  $('#sd-url').value = sc ? sc.url : '';
+  $('#sd-delete').hidden = !sc;
+  $('#sd-modal').hidden = false;
+  $('#sd-name').focus();
+}
+
+$('#sd-grid')?.addEventListener('click', (e) => {
+  const edit = e.target.closest('[data-sd-edit]');
+  if (edit) {
+    e.stopPropagation();
+    return openSdModal(Number(edit.dataset.sdEdit));
+  }
+  if (e.target.closest('#sd-add-btn')) return openSdModal(-1);
+  const tile = e.target.closest('[data-sd-i]');
+  if (tile) {
+    const sc = (state.settings.shortcuts || [])[Number(tile.dataset.sdI)];
+    if (sc) send({ t: 'nav', input: sc.url, mode: 'new' });
+  }
+});
+
+$('#sd-cancel')?.addEventListener('click', () => { $('#sd-modal').hidden = true; });
+$('#sd-delete')?.addEventListener('click', () => {
+  if (sdEditIndex < 0) return;
+  const list = [...(state.settings.shortcuts || [])];
+  list.splice(sdEditIndex, 1);
+  state.settings.shortcuts = list;
+  $('#sd-modal').hidden = true;
+  renderSpeedDial();
+  send({ t: 'set', key: 'shortcuts', value: list });
+});
+
+$('#sd-modal')?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  let url = $('#sd-url').value.trim();
+  if (!url) return;
+  if (!/^[a-z]+:\/\//i.test(url)) url = `https://${url}`;
+  let name = $('#sd-name').value.trim();
+  if (!name) name = hostFromUrl(url).replace(/^www\./, '') || url;
+  const list = [...(state.settings.shortcuts || [])];
+  if (sdEditIndex >= 0) list[sdEditIndex] = { name, url };
+  else if (list.length < 6) list.push({ name, url });
+  state.settings.shortcuts = list;
+  $('#sd-modal').hidden = true;
+  renderSpeedDial();
+  send({ t: 'set', key: 'shortcuts', value: list });
+});
 for (const b of $$('[data-offer]')) b.addEventListener('click', () => send({ t: 'pw', op: 'offer', act: b.dataset.offer }));
 for (const b of $$('[data-perm]')) b.addEventListener('click', () => send({ t: 'perm', decision: b.dataset.perm }));
 

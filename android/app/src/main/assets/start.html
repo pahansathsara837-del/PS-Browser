@@ -7,30 +7,108 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 15%,rgba(250,30,78,.18),transparent 60%),radial-gradient(ellipse at 85% 85%,rgba(139,92,246,.12),transparent 55%),#0b0a10;color:#f0edf7;font-family:system-ui,-apple-system,sans-serif}
-.ring{width:68px;height:68px;border-radius:50%;background:conic-gradient(from 0deg,#fa1e4e,#8b5cf6,transparent 72%,#fa1e4e);-webkit-mask:radial-gradient(circle,transparent 24px,#000 26px,#000 32px,transparent 34px);margin-bottom:14px;filter:drop-shadow(0 0 14px rgba(250,30,78,.5))}
-h1{margin:0 0 20px;font-weight:300;font-size:18px;letter-spacing:6px;text-indent:6px}
-form{width:100%;max-width:440px;display:flex;background:#1b1828;border:1px solid #2a253d;border-radius:24px;padding:4px 14px;margin-bottom:24px}
-input{flex:1;background:none;border:0;outline:0;color:#f0edf7;font-size:15px;height:40px}
-input::placeholder{color:#6c6482}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(84px,110px));gap:12px}
-a{text-decoration:none;color:#9a92b0;background:#13111c;border:1px solid #2a253d;border-radius:14px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px}
-a:active{border-color:#fa1e4e;color:#f0edf7}
-.ico{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-weight:700;font-size:15px;color:#fff;background:var(--c,#fa1e4e)}
+.ring{width:64px;height:64px;border-radius:50%;background:conic-gradient(from 0deg,#fa1e4e,#8b5cf6,transparent 72%,#fa1e4e);-webkit-mask:radial-gradient(circle,transparent 22px,#000 24px,#000 30px,transparent 32px);margin-bottom:12px;filter:drop-shadow(0 0 14px rgba(250,30,78,.5))}
+h1{margin:0 0 18px;font-weight:300;font-size:18px;letter-spacing:6px;text-indent:6px}
+.search{width:100%;max-width:440px;display:flex;background:#1b1828;border:1px solid #2a253d;border-radius:24px;padding:4px 14px;margin-bottom:22px}
+.search input{flex:1;background:none;border:0;outline:0;color:#f0edf7;font-size:15px;height:40px}
+.search input::placeholder{color:#6c6482}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(84px,106px));gap:12px}
+.tile{position:relative;color:#9a92b0;background:#13111c;border:1px solid #2a253d;border-radius:14px;padding:14px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;text-align:center}
+.tile:active{border-color:#fa1e4e;color:#f0edf7}
+.tile span.lbl{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.edit-btn{position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:6px;background:rgba(255,255,255,.06);color:#9a92b0;border:0;font-size:11px;line-height:20px;text-align:center;padding:0}
+.ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:15px;color:#fff;background:#1b1828;border:1px solid #2a253d;overflow:hidden}
+.ico img{width:24px;height:24px;object-fit:contain}
+.ico.fb{background:linear-gradient(135deg,#fa1e4e,#8b5cf6);border:0}
+.add{border-style:dashed;background:transparent;color:#fa1e4e}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+.modal.open{display:flex}
+.box{width:100%;max-width:320px;background:#1b1828;border:1px solid #2a253d;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.box input{height:38px;padding:0 12px;border-radius:8px;border:1px solid #2a253d;background:#0b0a10;color:#f0edf7;font-size:14px;outline:0}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
+.btn{height:34px;padding:0 14px;border-radius:8px;border:0;font-size:13px;font-weight:600;background:#2a253d;color:#f0edf7}
+.btn.acc{background:#fa1e4e;color:#fff}
+.btn.del{background:#3d1828;color:#ff4d6d;margin-right:auto}
 </style>
 </head>
 <body>
 <div class="ring"></div>
 <h1>PS BROWSER</h1>
-<form onsubmit="event.preventDefault();var q=document.getElementById('q').value.trim();if(q){location.href=q.includes('.')&&!q.includes(' ')?(q.startsWith('http')?q:'https://'+q):'https://www.google.com/search?q='+encodeURIComponent(q)}">
+<form class="search" onsubmit="event.preventDefault();var q=document.getElementById('q').value.trim();if(q){location.href=q.includes('.')&&!q.includes(' ')?(q.startsWith('http')?q:'https://'+q):'https://www.google.com/search?q='+encodeURIComponent(q)}">
   <input id="q" placeholder="Search or enter address" autocomplete="off">
 </form>
-<div class="grid">
-  <a href="https://www.google.com"><span class="ico" style="--c:#4285F4">G</span><span>Google</span></a>
-  <a href="https://www.youtube.com"><span class="ico" style="--c:#FF0033">&#9654;</span><span>YouTube</span></a>
-  <a href="https://github.com"><span class="ico" style="--c:#8B5CF6">GH</span><span>GitHub</span></a>
-  <a href="https://chatgpt.com"><span class="ico" style="--c:#10A37F">AI</span><span>ChatGPT</span></a>
-  <a href="https://www.wikipedia.org"><span class="ico" style="--c:#6B7280">W</span><span>Wikipedia</span></a>
-  <a href="https://www.reddit.com"><span class="ico" style="--c:#FF4500">R</span><span>Reddit</span></a>
+<div id="grid" class="grid"></div>
+<div id="modal" class="modal">
+  <form class="box" id="form">
+    <b id="mtitle">Add shortcut</b>
+    <input id="sname" placeholder="Name (e.g. YouTube)" autocomplete="off">
+    <input id="surl" placeholder="URL (e.g. https://youtube.com)" autocomplete="off">
+    <div class="row">
+      <button type="button" class="btn del" id="sdel">Remove</button>
+      <button type="button" class="btn" id="scan">Cancel</button>
+      <button type="submit" class="btn acc">Save</button>
+    </div>
+  </form>
 </div>
+<script>
+const DEFAULTS=[{name:'Google',url:'https://www.google.com'},{name:'YouTube',url:'https://www.youtube.com'},{name:'GitHub',url:'https://github.com'},{name:'ChatGPT',url:'https://chatgpt.com'}];
+let items=(()=>{try{return JSON.parse(localStorage.getItem('psb_sd'))||DEFAULTS}catch{return DEFAULTS}})().slice(0,6);
+let editIdx=-1;
+function hostOf(u){try{return new URL(u).hostname}catch{return''}}
+function save(){try{localStorage.setItem('psb_sd',JSON.stringify(items))}catch{}}
+function render(){
+  const g=document.getElementById('grid');
+  g.innerHTML='';
+  items.forEach((it,i)=>{
+    const d=document.createElement('div');
+    d.className='tile';
+    d.onclick=()=>{location.href=it.url};
+    const h=hostOf(it.url);
+    const ch=(it.name||h||'?')[0].toUpperCase();
+    const ico=document.createElement('span');
+    ico.className='ico';
+    if(h){
+      const img=document.createElement('img');
+      img.src='https://www.google.com/s2/favicons?domain='+encodeURIComponent(h)+'&sz=64';
+      img.onerror=()=>{ico.classList.add('fb');ico.textContent=ch};
+      ico.appendChild(img);
+    }else{ico.classList.add('fb');ico.textContent=ch}
+    const ed=document.createElement('button');
+    ed.className='edit-btn';ed.textContent='✎';
+    ed.onclick=(e)=>{e.stopPropagation();openM(i)};
+    const lbl=document.createElement('span');
+    lbl.className='lbl';lbl.textContent=it.name||h;
+    d.append(ico,ed,lbl);
+    g.appendChild(d);
+  });
+  if(items.length<6){
+    const add=document.createElement('div');
+    add.className='tile add';
+    add.onclick=()=>openM(-1);
+    add.innerHTML='<span class="ico" style="border:0;background:none;color:#fa1e4e;font-size:22px">+</span><span class="lbl">Add</span>';
+    g.appendChild(add);
+  }
+}
+function openM(i){
+  editIdx=i;
+  const it=i>=0?items[i]:null;
+  document.getElementById('mtitle').textContent=it?'Edit shortcut':'Add shortcut';
+  document.getElementById('sname').value=it?it.name:'';
+  document.getElementById('surl').value=it?it.url:'';
+  document.getElementById('sdel').style.display=it?'block':'none';
+  document.getElementById('modal').classList.add('open');
+}
+document.getElementById('scan').onclick=()=>document.getElementById('modal').classList.remove('open');
+document.getElementById('sdel').onclick=()=>{if(editIdx>=0){items.splice(editIdx,1);save();render()}document.getElementById('modal').classList.remove('open')};
+document.getElementById('form').onsubmit=(e)=>{
+  e.preventDefault();
+  let u=document.getElementById('surl').value.trim();if(!u)return;
+  if(!/^[a-z]+:\/\//i.test(u))u='https://'+u;
+  let n=document.getElementById('sname').value.trim()||hostOf(u).replace(/^www\./,'')||u;
+  if(editIdx>=0)items[editIdx]={name:n,url:u};else if(items.length<6)items.push({name:n,url:u});
+  save();render();document.getElementById('modal').classList.remove('open');
+};
+render();
+</script>
 </body>
 </html>

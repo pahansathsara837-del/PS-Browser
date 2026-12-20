@@ -16,6 +16,33 @@ fn default_workspaces() -> Vec<String> {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Shortcut {
+    pub name: String,
+    pub url: String,
+}
+
+fn default_shortcuts() -> Vec<Shortcut> {
+    vec![
+        Shortcut {
+            name: "Google".into(),
+            url: "https://www.google.com".into(),
+        },
+        Shortcut {
+            name: "YouTube".into(),
+            url: "https://www.youtube.com".into(),
+        },
+        Shortcut {
+            name: "GitHub".into(),
+            url: "https://github.com".into(),
+        },
+        Shortcut {
+            name: "ChatGPT".into(),
+            url: "https://chatgpt.com".into(),
+        },
+    ]
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
     pub schema: u32,
@@ -52,6 +79,7 @@ pub struct Settings {
     pub active_workspace: String,
     pub zoom: HashMap<String, f64>,
     pub permissions: HashMap<String, HashMap<String, String>>,
+    pub shortcuts: Vec<Shortcut>,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
@@ -95,6 +123,7 @@ impl Default for Settings {
             active_workspace: default_workspace(),
             zoom: HashMap::new(),
             permissions: HashMap::new(),
+            shortcuts: default_shortcuts(),
         }
     }
 }

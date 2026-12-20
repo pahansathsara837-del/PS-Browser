@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' psb: data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' psb: data: https:">
 <title>PS Browser</title>
 <link rel="stylesheet" href="app.css">
 <script>window.__PSB__ = /*STATE*/null;</script>
@@ -128,14 +128,17 @@
         <input id="sd-input" placeholder="Search the web or enter address" spellcheck="false" autocomplete="off">
         <kbd>Ctrl T</kbd>
       </form>
-      <div class="sd-grid">
-        <button class="sd-tile" data-sd="https://www.google.com"><span class="sd-ico" style="--c:#4285F4">G</span><span>Google</span></button>
-        <button class="sd-tile" data-sd="https://www.youtube.com"><span class="sd-ico" style="--c:#FF0033">▶</span><span>YouTube</span></button>
-        <button class="sd-tile" data-sd="https://github.com"><span class="sd-ico" style="--c:#8B5CF6">GH</span><span>GitHub</span></button>
-        <button class="sd-tile" data-sd="https://chatgpt.com"><span class="sd-ico" style="--c:#10A37F">AI</span><span>ChatGPT</span></button>
-        <button class="sd-tile" data-sd="https://www.wikipedia.org"><span class="sd-ico" style="--c:#9CA3AF">W</span><span>Wikipedia</span></button>
-        <button class="sd-tile" data-sd="https://www.reddit.com"><span class="sd-ico" style="--c:#FF4500">R</span><span>Reddit</span></button>
-      </div>
+      <div id="sd-grid" class="sd-grid"></div>
+      <form id="sd-modal" class="sd-modal" hidden>
+        <div class="sd-modal-head"><b id="sd-modal-title">Add shortcut</b><button type="button" class="ib" id="sd-cancel"><svg><use href="#i-x"/></svg></button></div>
+        <input id="sd-name" placeholder="Name (e.g. YouTube)" spellcheck="false" autocomplete="off">
+        <input id="sd-url" placeholder="URL (e.g. https://youtube.com)" spellcheck="false" autocomplete="off">
+        <div class="sd-modal-acts">
+          <button type="button" class="btn danger" id="sd-delete" hidden>Remove</button>
+          <span class="grow"></span>
+          <button type="submit" class="btn accent">Save</button>
+        </div>
+      </form>
       <p><kbd>Ctrl T</kbd> new tab <span>·</span> <kbd>Ctrl K</kbd> find a tab <span>·</span> <kbd>Ctrl ,</kbd> settings</p>
     </div>
     <img id="snap" alt="" hidden>

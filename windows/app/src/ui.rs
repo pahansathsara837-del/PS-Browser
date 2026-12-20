@@ -314,6 +314,7 @@ pub fn state(app: &App) -> Value {
             "workspaces": s.workspaces,
             "activeWorkspace": s.active_workspace,
             "permissions": s.permissions,
+            "shortcuts": s.shortcuts,
         },
         "offer": passwords::offer_json(app),
         "app": {
@@ -480,6 +481,12 @@ fn set(app: &mut App, key: &str, v: &Value) {
                 if m.is_empty() {
                     s.permissions.remove(origin);
                 }
+            }
+        }
+        "shortcuts" => {
+            if let Ok(mut list) = serde_json::from_value::<Vec<crate::store::Shortcut>>(v.clone()) {
+                list.truncate(6);
+                s.shortcuts = list;
             }
         }
         "offerPasswords" => s.offer_passwords = v.as_bool().unwrap_or(true),
