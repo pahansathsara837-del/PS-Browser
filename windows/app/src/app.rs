@@ -840,6 +840,7 @@ pub fn with_app<R>(f: impl FnOnce(&mut App) -> R) -> Option<R> {
 struct Args {
     urls: Vec<String>,
     install: bool,
+    no_launch: bool,
     uninstall: bool,
     relaunch: Option<u32>,
     smoke: Option<std::path::PathBuf>,
@@ -849,6 +850,7 @@ fn args() -> Args {
     let mut a = Args {
         urls: Vec::new(),
         install: false,
+        no_launch: false,
         uninstall: false,
         relaunch: None,
         smoke: None,
@@ -857,6 +859,7 @@ fn args() -> Args {
     while let Some(arg) = it.next() {
         match arg.as_str() {
             "--install" => a.install = true,
+            "--no-launch" => a.no_launch = true,
             "--uninstall" => a.uninstall = true,
             "--relaunch" => a.relaunch = it.next().and_then(|p| p.parse().ok()),
             "--smoke" => a.smoke = it.next().map(Into::into),
@@ -883,7 +886,7 @@ pub fn main() -> i32 {
         return install::uninstall();
     }
     if a.install {
-        return install::install(true);
+        return install::install(!a.no_launch);
     }
 
     let urls: Vec<String> = a.urls.iter().map(|u| to_url(u)).collect();

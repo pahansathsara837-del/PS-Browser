@@ -44,7 +44,9 @@ jobs:
         run: cargo clippy --release --all-targets -- -D warnings
       - name: build
         working-directory: windows
-        run: cargo build --release
+        run: |
+          cargo build --release -p psb
+          cargo build --release -p psb-setup
       - name: size
         shell: pwsh
         run: |
@@ -60,5 +62,6 @@ jobs:
           name: psb-windows
           path: |
             windows/target/release/psb.exe
+            windows/target/release/PSBrowser-Setup.exe
             smoke/
           if-no-files-found: warn

@@ -541,6 +541,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "psb-setup"
+version = "0.2.0"
+dependencies = [
+ "windows",
+ "winresource",
+]
+
+[[package]]
 name = "psl"
 version = "2.1.273"
 source = "registry+https://github.com/rust-lang/crates.io-index"

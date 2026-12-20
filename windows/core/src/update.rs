@@ -5,8 +5,9 @@ use serde::Deserialize;
 pub const PUBLIC_KEY: &str = "RWQEk6x+uyPVAiKhSPi5Czxci7WQZecAgqwfa+a63wDIs5j3sEFxCar+";
 
 pub const MANIFEST_URL: &str =
-    "https://github.com/pahan24/PS-Browser/releases/latest/download/latest.json";
-const DOWNLOAD_PREFIX: &str = "https://github.com/pahan24/PS-Browser/releases/download/";
+    "https://github.com/pahansathsara837-del/PS-Browser/releases/latest/download/latest.json";
+const DOWNLOAD_PREFIX: &str =
+    "https://github.com/pahansathsara837-del/PS-Browser/releases/download/";
 
 #[derive(Debug, Clone, Deserialize, PartialEq)]
 pub struct Manifest {

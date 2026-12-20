@@ -1,6 +1,6 @@
 'use strict';
 
-const REPO = 'pahan24/PS-Browser';
+const REPO = 'pahansathsara837-del/PS-Browser';
 const API = 'https://api.github.com/repos/' + REPO;
 const CACHE_MS = 10 * 60 * 1000;
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;

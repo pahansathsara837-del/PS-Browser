@@ -51,14 +51,18 @@ jobs:
           workspaces: windows
       - name: build
         working-directory: windows
-        run: cargo build --release
+        run: |
+          cargo build --release -p psb
+          cargo build --release -p psb-setup
       - name: smoke test
         shell: pwsh
         run: ./tools/smoke.ps1 -Exe windows/target/release/psb.exe -Out smoke
       - uses: actions/upload-artifact@v4
         with:
           name: release-exe
-          path: windows/target/release/psb.exe
+          path: |
+            windows/target/release/psb.exe
+            windows/target/release/PSBrowser-Setup.exe
       - uses: actions/upload-artifact@v4
         if: always()
         with:
