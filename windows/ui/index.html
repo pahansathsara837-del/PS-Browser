@@ -133,11 +133,28 @@
       <h1>PS BROWSER</h1>
       <form id="sd-form" class="sd-search">
         <svg><use href="#i-search"/></svg>
-        <input id="sd-input" placeholder="Search the web or enter address" spellcheck="false" autocomplete="off">
+        <input id="sd-input" placeholder="Ask anything or search the web..." spellcheck="false" autocomplete="off">
         <span id="sd-engine" class="sd-eng">Google</span>
-        <kbd>Ctrl T</kbd>
       </form>
-      <div id="sd-grid" class="sd-grid"></div>
+      <div class="bento-main">
+        <div id="sd-grid" class="sd-grid"></div>
+        <div class="bento-card shield-card">
+          <div class="bento-head"><svg><use href="#i-shield"/></svg><span>Privacy Shield</span><span class="pqc-tag">ML-KEM-768</span></div>
+          <div class="gauge-wrap">
+            <svg class="gauge" viewBox="0 0 120 120">
+              <defs><linearGradient id="g-ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fa1e4e"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs>
+              <circle class="g-bg" cx="60" cy="60" r="46"/>
+              <circle class="g-fg" cx="60" cy="60" r="46" stroke="url(#g-ring)"/>
+            </svg>
+            <div class="gauge-val"><b id="st-blocked">0</b><span>Trackers Blocked</span></div>
+          </div>
+          <div class="shield-sub"><span class="dot-on"></span>Shield Active <span>·</span> <b id="st-cleaned">0</b> cleaned <span>·</span> <b id="st-https">0</b> HTTPS</div>
+        </div>
+        <div class="bento-card notes-card">
+          <div class="bento-head"><svg><use href="#i-edit"/></svg><span>Quick Notes</span></div>
+          <textarea id="sd-notes" rows="5" placeholder="Jot down tasks or quick notes..."></textarea>
+        </div>
+      </div>
       <form id="sd-modal" class="sd-modal" hidden>
         <div class="sd-modal-head"><b id="sd-modal-title">Add shortcut</b><button type="button" class="ib" id="sd-cancel"><svg><use href="#i-x"/></svg></button></div>
         <input id="sd-name" placeholder="Name (e.g. YouTube)" spellcheck="false" autocomplete="off">
@@ -148,20 +165,6 @@
           <button type="submit" class="btn accent">Save</button>
         </div>
       </form>
-      <div class="bento-row">
-        <div class="bento-card">
-          <div class="bento-head"><svg><use href="#i-shield"/></svg><span>Privacy Shield</span><span class="pqc-tag">ML-KEM-768</span></div>
-          <div class="bento-stats">
-            <div><b id="st-blocked">0</b><span>Blocked</span></div>
-            <div><b id="st-cleaned">0</b><span>Cleaned</span></div>
-            <div><b id="st-https">0</b><span>HTTPS</span></div>
-          </div>
-        </div>
-        <div class="bento-card">
-          <div class="bento-head"><svg><use href="#i-edit"/></svg><span>Quick Notes</span></div>
-          <textarea id="sd-notes" rows="2" placeholder="Jot down a quick note..."></textarea>
-        </div>
-      </div>
       <p><kbd>Ctrl T</kbd> new tab <span>·</span> <kbd>Ctrl K</kbd> find a tab <span>·</span> <kbd>Ctrl ,</kbd> settings</p>
     </div>
     <img id="snap" alt="" hidden>

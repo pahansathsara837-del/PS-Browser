@@ -12,8 +12,8 @@ mod win {
     };
     use windows::Win32::System::LibraryLoader::GetModuleHandleW;
     use windows::Win32::UI::Controls::{
-        ICC_PROGRESS_CLASS, INITCOMMONCONTROLSEX, InitCommonControlsEx, PBM_SETPOS, PBM_SETRANGE32,
-        PROGRESS_CLASSW,
+        DRAWITEMSTRUCT, ICC_PROGRESS_CLASS, INITCOMMONCONTROLSEX, InitCommonControlsEx, PBM_SETPOS,
+        PBM_SETRANGE32, PROGRESS_CLASSW,
     };
     use windows::Win32::UI::Input::KeyboardAndMouse::EnableWindow;
     use windows::Win32::UI::Shell::{
@@ -234,6 +234,7 @@ mod win {
                         let _ = EnableWindow(ui.tertiary_btn, false);
                     }
                 }
+                let _ = InvalidateRect(Some(ui.hwnd), None, true);
             }
         });
     }
@@ -400,20 +401,109 @@ mod win {
                                 bottom: 4,
                             };
                             FillRect(hdc, &top_bar, ui.accent_brush);
-                            let footer_band = RECT {
-                                left: 0,
-                                top: rc.bottom - 64,
-                                right: rc.right,
-                                bottom: rc.bottom,
+
+                            let split_x = (rc.right * 66) / 100;
+                            let bands = 24;
+                            let band_h = (rc.bottom - 4) / bands + 1;
+                            for i in 0..bands {
+                                let t = i as f32 / bands as f32;
+                                let r = (246.0 - t * 10.0) as u32;
+                                let g = (242.0 - t * 18.0) as u32;
+                                let b = (252.0 - t * 4.0) as u32;
+                                let br = CreateSolidBrush(COLORREF((b << 16) | (g << 8) | r));
+                                let band = RECT {
+                                    left: split_x,
+                                    top: 4 + i * band_h,
+                                    right: rc.right,
+                                    bottom: (4 + (i + 1) * band_h).min(rc.bottom),
+                                };
+                                FillRect(hdc, &band, br);
+                                let _ = DeleteObject(br.into());
+                            }
+
+                            let line_y = 84;
+                            let line_rc = RECT {
+                                left: 28,
+                                top: line_y,
+                                right: split_x - 28,
+                                bottom: line_y + 2,
                             };
-                            FillRect(hdc, &footer_band, ui.pearl_brush);
+                            let line_br = CreateSolidBrush(COLORREF(0x00EAE2E6));
+                            FillRect(hdc, &line_rc, line_br);
+                            let _ = DeleteObject(line_br.into());
+
+                            let active_w = match ui.step {
+                                1 => 28,
+                                2 => (split_x - 28) / 2,
+                                _ => split_x - 28,
+                            };
+                            let act_rc = RECT {
+                                left: 28,
+                                top: line_y,
+                                right: active_w.max(28),
+                                bottom: line_y + 2,
+                            };
+                            FillRect(hdc, &act_rc, ui.accent_brush);
+
                             if !ui.icon.is_invalid() {
                                 let _ =
-                                    DrawIconEx(hdc, 28, 22, ui.icon, 40, 40, 0, None, DI_NORMAL);
+                                    DrawIconEx(hdc, 28, 20, ui.icon, 38, 38, 0, None, DI_NORMAL);
                             }
                         }
                     });
                     let _ = EndPaint(hwnd, &ps);
+                    LRESULT(0)
+                }
+                WM_DRAWITEM => {
+                    let dis = &*(lparam.0 as *const DRAWITEMSTRUCT);
+                    let id = dis.CtlID as isize;
+                    if id == ID_PRIMARY || id == ID_SECONDARY {
+                        let is_pri = id == ID_PRIMARY;
+                        let bg = if is_pri { ACCENT_COLOR } else { PEARL_COLOR };
+                        let fg = if is_pri {
+                            COLORREF(0x00FFFFFF)
+                        } else {
+                            TEXT_COLOR
+                        };
+                        let br = CreateSolidBrush(bg);
+                        let pen = CreatePen(
+                            PS_SOLID,
+                            1,
+                            if is_pri {
+                                ACCENT_COLOR
+                            } else {
+                                COLORREF(0x00E0D8DC)
+                            },
+                        );
+                        let old_br = SelectObject(dis.hDC, br.into());
+                        let old_pen = SelectObject(dis.hDC, pen.into());
+                        let _ = RoundRect(
+                            dis.hDC,
+                            dis.rcItem.left,
+                            dis.rcItem.top,
+                            dis.rcItem.right,
+                            dis.rcItem.bottom,
+                            10,
+                            10,
+                        );
+                        SelectObject(dis.hDC, old_br);
+                        SelectObject(dis.hDC, old_pen);
+                        let _ = DeleteObject(br.into());
+                        let _ = DeleteObject(pen.into());
+
+                        SetBkMode(dis.hDC, TRANSPARENT);
+                        SetTextColor(dis.hDC, fg);
+                        let txt = get_text(dis.hwndItem);
+                        let mut wide: Vec<u16> = txt.encode_utf16().collect();
+                        let mut r = dis.rcItem;
+                        DrawTextW(
+                            dis.hDC,
+                            &mut wide,
+                            &mut r,
+                            DT_CENTER | DT_VCENTER | DT_SINGLELINE,
+                        );
+                        return LRESULT(1);
+                    }
                     LRESULT(0)
                 }
                 WM_COMMAND => {
@@ -507,7 +597,7 @@ mod win {
             };
             RegisterClassExW(&class);
 
-            let w = 560;
+            let w = 640;
             let h = 420;
             let sw = GetSystemMetrics(SM_CXSCREEN);
             let sh = GetSystemMetrics(SM_CYSCREEN);
@@ -621,8 +711,8 @@ mod win {
                 w!("Fast. Private. Built for You."),
                 WINDOW_STYLE(0),
                 28,
-                96,
-                490,
+                104,
+                376,
                 32,
                 0,
             );
@@ -639,19 +729,19 @@ mod win {
                 ),
                 WINDOW_STYLE(0),
                 28,
+                148,
+                376,
                 140,
-                490,
-                120,
                 0,
             );
 
             // Step 2 controls
             let s2_lbl = ctrl(
                 w!("STATIC"),
-                w!("Install Location:"),
+                w!("Installation folder:"),
                 WINDOW_STYLE(0),
                 28,
-                96,
+                104,
                 200,
                 20,
                 0,
@@ -662,8 +752,8 @@ mod win {
                 PCWSTR(def_dir_h.as_ptr()),
                 WINDOW_STYLE(ES_AUTOHSCROLL as u32 | WS_BORDER.0 | WS_TABSTOP.0),
                 28,
-                120,
-                396,
+                128,
+                284,
                 28,
                 ID_PATH,
             );
@@ -671,9 +761,9 @@ mod win {
                 w!("BUTTON"),
                 w!("Browse..."),
                 WINDOW_STYLE(BS_PUSHBUTTON as u32 | WS_TABSTOP.0),
-                432,
-                120,
-                88,
+                318,
+                128,
+                84,
                 28,
                 ID_BROWSE,
             );
@@ -684,25 +774,17 @@ mod win {
                     WINDOW_STYLE(BS_AUTOCHECKBOX as u32 | WS_TABSTOP.0),
                     28,
                     y,
-                    460,
+                    370,
                     22,
                     id,
                 );
                 SendMessageW(b, BM_SETCHECK, Some(WPARAM(1)), Some(LPARAM(0)));
                 b
             };
-            let chk_desktop = chk(w!("Create Desktop shortcut"), 168, ID_CHK_DESKTOP);
-            let chk_start = chk(w!("Create Start Menu shortcut"), 196, ID_CHK_START);
-            let chk_reg = chk(
-                w!("Register as Windows browser & file handler"),
-                224,
-                ID_CHK_REG,
-            );
-            let chk_launch = chk(
-                w!("Launch PS Browser after installation"),
-                252,
-                ID_CHK_LAUNCH,
-            );
+            let chk_desktop = chk(w!("Desktop shortcut"), 172, ID_CHK_DESKTOP);
+            let chk_start = chk(w!("Start Menu shortcut"), 198, ID_CHK_START);
+            let chk_reg = chk(w!("Default browser & file handler"), 224, ID_CHK_REG);
+            let chk_launch = chk(w!("Launch after install"), 250, ID_CHK_LAUNCH);
 
             // Step 3 controls
             let s3_head = ctrl(
@@ -710,8 +792,8 @@ mod win {
                 w!("Installing PS Browser..."),
                 WINDOW_STYLE(0),
                 28,
-                96,
-                490,
+                104,
+                376,
                 30,
                 0,
             );
@@ -726,8 +808,8 @@ mod win {
                 w!("Preparing..."),
                 WINDOW_STYLE(0),
                 28,
-                140,
-                490,
+                144,
+                376,
                 20,
                 ID_STATUS,
             );
@@ -737,9 +819,9 @@ mod win {
                 w!(""),
                 WS_CHILD | WS_VISIBLE,
                 28,
-                166,
-                492,
-                14,
+                172,
+                374,
+                12,
                 Some(hwnd),
                 Some(HMENU(ID_PROGRESS as _)),
                 Some(instance),
@@ -750,12 +832,12 @@ mod win {
             let s3_feat = ctrl(
                 w!("STATIC"),
                 w!(
-                    "•  Privacy Shield: Blocks third-party trackers & auto-rejects cookie banners\n•  Post-Quantum Security: ML-KEM-768 + X25519 hybrid vault protection\n•  Bento Start Page: Workspaces, Quick Notes, Bookmarks & Reader Mode"
+                    "•  Privacy Shield & Cookie Auto-Reject\n•  Post-Quantum ML-KEM-768 Vault\n•  Bento Start Page & Workspaces"
                 ),
                 WINDOW_STYLE(0),
                 28,
-                202,
-                492,
+                204,
+                376,
                 84,
                 0,
             );
@@ -764,31 +846,31 @@ mod win {
             let primary_btn = ctrl(
                 w!("BUTTON"),
                 w!("Accept & Install"),
-                WINDOW_STYLE(BS_DEFPUSHBUTTON as u32 | WS_TABSTOP.0),
+                WINDOW_STYLE(BS_OWNERDRAW as u32 | WS_TABSTOP.0),
                 28,
-                332,
+                326,
                 148,
-                34,
+                36,
                 ID_PRIMARY,
             );
             let secondary_btn = ctrl(
                 w!("BUTTON"),
                 w!("Options"),
-                WINDOW_STYLE(BS_PUSHBUTTON as u32 | WS_TABSTOP.0),
+                WINDOW_STYLE(BS_OWNERDRAW as u32 | WS_TABSTOP.0),
                 186,
-                332,
-                100,
-                34,
+                326,
+                96,
+                36,
                 ID_SECONDARY,
             );
             let tertiary_btn = ctrl(
                 w!("BUTTON"),
                 w!("Cancel"),
                 WINDOW_STYLE(BS_PUSHBUTTON as u32 | WS_TABSTOP.0),
-                428,
-                332,
-                92,
-                34,
+                314,
+                326,
+                88,
+                36,
                 ID_TERTIARY,
             );
 
