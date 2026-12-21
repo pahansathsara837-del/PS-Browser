@@ -52,7 +52,7 @@
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M4.5 5.5A2.5 2.5 0 0 1 7 3h12.5v16.5H7a2.5 2.5 0 0 0-2.5 2.5z"/><path d="M4.5 19.5V5.5"/></symbol>
 </svg>
 
-<div id="app" class="vertical booting">
+<div id="app" class="horizontal booting">
   <div class="edge" data-edge="t"></div><div class="edge" data-edge="b"></div>
   <div class="edge" data-edge="l"></div><div class="edge" data-edge="r"></div>
   <div class="edge" data-edge="tl"></div><div class="edge" data-edge="tr"></div>
@@ -134,6 +134,7 @@
       <form id="sd-form" class="sd-search">
         <svg><use href="#i-search"/></svg>
         <input id="sd-input" placeholder="Search the web or enter address" spellcheck="false" autocomplete="off">
+        <span id="sd-engine" class="sd-eng">Google</span>
         <kbd>Ctrl T</kbd>
       </form>
       <div id="sd-grid" class="sd-grid"></div>

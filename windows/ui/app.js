@@ -1206,6 +1206,8 @@ function hostFromUrl(u) {
 }
 
 function renderSpeedDial() {
+  const eng = $('#sd-engine');
+  if (eng) eng.textContent = state.settings.engine || 'google';
   const grid = $('#sd-grid');
   if (!grid) return;
   const list = (state.settings.shortcuts || []).slice(0, 6);

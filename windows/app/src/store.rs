@@ -103,7 +103,7 @@ impl Default for Settings {
         Settings {
             schema: 1,
             engine: "google".into(),
-            layout: "vertical".into(),
+            layout: "horizontal".into(),
             folded: false,
             theme: "dark".into(),
             shield: "lite".into(),
