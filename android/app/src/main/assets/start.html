@@ -29,6 +29,29 @@ h1{margin:0 0 18px;font-weight:300;font-size:18px;letter-spacing:6px;text-indent
 .btn{height:34px;padding:0 14px;border-radius:8px;border:0;font-size:13px;font-weight:600;background:#2a253d;color:#f0edf7}
 .btn.acc{background:#fa1e4e;color:#fff}
 .btn.del{background:#3d1828;color:#ff4d6d;margin-right:auto}
+
+/* PS Browser Aurora refresh */
+body {
+ background:
+ radial-gradient(ellipse at 16% 38%,rgba(244,30,77,.2),transparent 58%),
+ radial-gradient(ellipse at 88% 72%,rgba(126,76,235,.2),transparent 58%),
+ #09080f;
+}
+.ring { filter:drop-shadow(0 0 20px rgba(244,45,98,.65)); }
+h1 { letter-spacing:4px; font-weight:350; text-shadow:0 0 24px rgba(255,255,255,.1); }
+.search {
+ border:1px solid rgba(210,150,255,.38);
+ background:linear-gradient(100deg,rgba(244,45,98,.17),rgba(146,92,255,.18));
+ box-shadow:0 10px 32px rgba(0,0,0,.3),0 0 24px rgba(146,92,255,.12);
+ backdrop-filter:blur(20px);
+}
+.tile {
+ border:1px solid rgba(220,205,255,.15);
+ background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.035));
+ box-shadow:0 10px 24px rgba(0,0,0,.16);
+ transition:transform .18s ease,border-color .18s ease;
+}
+.tile:active { transform:scale(.97); border-color:#a879ff; }
 </style>
 </head>
 <body>
