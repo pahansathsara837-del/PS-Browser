@@ -7,3 +7,5 @@
 *.keystore
 *.bmp
 __pycache__/
+
+.wrangler/
