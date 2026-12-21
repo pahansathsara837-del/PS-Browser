@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PS Browser — Cloud Control Panel</title>
+  <link rel="icon" type="image/png" href="../assets/favicon.png" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <div class="aurora-bg"></div>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="ps-logo">PS</span>
+        <div>
+          <div class="brand-title">PS Browser</div>
+          <div class="brand-sub">Cloud Control Panel</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-btn active" data-tab="overview">Overview</button>
+        <button class="nav-btn" data-tab="ui">Remote UI &amp; Themes</button>
+        <button class="nav-btn" data-tab="announcements">Announcements</button>
+        <button class="nav-btn" data-tab="shield">Ad-Block Rules</button>
+        <button class="nav-btn" data-tab="shortcuts">Speed Dial Defaults</button>
+        <button class="nav-btn" data-tab="connection">CDN &amp; Worker Setup</button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="status-pill"><span class="dot"></span> jsDelivr + Cloudflare</div>
+        <a class="back-link" href="../index.html">← Back to Website</a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">Overview</h1>
+          <p class="subtitle">Manage daily live UI updates, shield rules, announcements &amp; cloud sync</p>
+        </div>
+        <div class="topbar-actions">
+          <button id="btn-refresh" class="btn-ghost">Refresh Live Data</button>
+          <span id="toast" class="toast hidden"></span>
+        </div>
+      </header>
+
+      <!-- Overview Tab -->
+      <section class="tab-panel active" id="tab-overview">
+        <div class="kpi-grid">
+          <div class="card kpi">
+            <div class="kpi-label">Active Installs</div>
+            <div class="kpi-val" id="kpi-installs">—</div>
+            <div class="kpi-sub" id="kpi-platforms">Connect Worker for live count</div>
+          </div>
+          <div class="card kpi">
+            <div class="kpi-label">Rules Version</div>
+            <div class="kpi-val" id="kpi-rules-ver">—</div>
+            <div class="kpi-sub">jsDelivr Global Edge</div>
+          </div>
+          <div class="card kpi">
+            <div class="kpi-label">Synced Vaults</div>
+            <div class="kpi-val" id="kpi-vaults">—</div>
+            <div class="kpi-sub" id="kpi-users">0 accounts</div>
+          </div>
+          <div class="card kpi">
+            <div class="kpi-label">Trackers Blocked (14d)</div>
+            <div class="kpi-val" id="kpi-blocked">—</div>
+            <div class="kpi-sub">Opt-in telemetry</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Active Remote Manifests (jsDelivr CDN)</h3>
+          <div class="manifest-list">
+            <div class="manifest-row">
+              <span><code>remote/ui-config.json</code></span>
+              <span id="ov-ui-ver" class="badge">v1.0.0</span>
+            </div>
+            <div class="manifest-row">
+              <span><code>remote/announcements.json</code></span>
+              <span id="ov-ann-count" class="badge">1 active</span>
+            </div>
+            <div class="manifest-row">
+              <span><code>remote/shortcuts.json</code></span>
+              <span id="ov-sd-count" class="badge">6 shortcuts</span>
+            </div>
+            <div class="manifest-row">
+              <span><code>remote/shield-rules.json</code></span>
+              <span id="ov-shield-count" class="badge">16 domains</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Remote UI & Themes Tab -->
+      <section class="tab-panel" id="tab-ui">
+        <div class="split">
+          <div class="card">
+            <h3>Push Live UI Update</h3>
+            <div class="form-grid">
+              <label>Config Version <input id="ui-version" type="text" value="1.0.1" /></label>
+              <label>Theme Name <input id="ui-theme-name" type="text" value="Crimson-Violet Aurora" /></label>
+              <label>Primary Accent (--accent) <input id="ui-accent" type="color" value="#fa1e4e" /></label>
+              <label>Secondary Accent (--accent-2) <input id="ui-accent2" type="color" value="#8b5cf6" /></label>
+              <label>Background (--bg) <input id="ui-bg" type="color" value="#09080e" /></label>
+              <label>Greeting Suffix <input id="ui-greeting" type="text" value="PS Browser" /></label>
+              <label class="full">Search Placeholder <input id="ui-placeholder" type="text" value="Ask anything or search the web..." /></label>
+            </div>
+            <div class="toggles">
+              <label class="toggle"><input id="flag-cloud" type="checkbox" checked /> Enable Cloud Sync</label>
+              <label class="toggle"><input id="flag-ann" type="checkbox" checked /> Remote Announcements</label>
+              <label class="toggle"><input id="flag-cosmetic" type="checkbox" checked /> Cosmetic Ad-Hiding</label>
+              <label class="toggle"><input id="flag-pqc" type="checkbox" checked /> PQC Transport (ML-KEM-768)</label>
+            </div>
+            <button id="btn-publish-ui" class="btn-primary">Publish UI Config to jsDelivr CDN</button>
+          </div>
+
+          <div class="card">
+            <h3>Live Browser Preview</h3>
+            <div id="ui-preview" class="preview-box">
+              <div class="prev-top">
+                <span class="prev-ps">PS</span>
+                <span class="prev-pill">Personal</span>
+                <span class="prev-url">Search or enter URL...</span>
+              </div>
+              <div class="prev-clock">10:42</div>
+              <div class="prev-greet" id="prev-greet">Good evening — PS Browser</div>
+              <div class="prev-search" id="prev-search">Ask anything or search the web...</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Announcements Tab -->
+      <section class="tab-panel" id="tab-announcements">
+        <div class="card">
+          <h3>Create Announcement Banner</h3>
+          <div class="form-grid">
+            <label>Badge <input id="ann-badge" type="text" value="NEW" /></label>
+            <label>Title <input id="ann-title" type="text" placeholder="e.g. PS Browser v0.3 Live!" /></label>
+            <label class="full">Message <input id="ann-msg" type="text" placeholder="Short message shown in the browser start page..." /></label>
+            <label>Action Button Label <input id="ann-action-label" type="text" value="Open Cloud Sync" /></label>
+            <label>Action Type
+              <select id="ann-action">
+                <option value="open-cloud-drawer">Open Cloud Sync</option>
+                <option value="open-settings">Open Settings</option>
+                <option value="dismiss">Dismiss Only</option>
+              </select>
+            </label>
+          </div>
+          <div class="row-actions">
+            <button id="btn-add-ann" class="btn-ghost">+ Add to List</button>
+            <button id="btn-publish-ann" class="btn-primary">Publish Announcements to CDN</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Active &amp; Queued Announcements</h3>
+          <div id="ann-list" class="list-wrap"></div>
+        </div>
+      </section>
+
+      <!-- Shield Rules Tab -->
+      <section class="tab-panel" id="tab-shield">
+        <div class="card">
+          <h3>Remote Ad-Block &amp; Privacy Shield Rules</h3>
+          <div class="form-grid">
+            <label>Rules Version <input id="shield-version" type="text" value="2.4.19" /></label>
+            <label>Add Tracker Domain <input id="shield-new-domain" type="text" placeholder="tracker.example.com" /></label>
+          </div>
+          <div class="row-actions">
+            <button id="btn-add-domain" class="btn-ghost">+ Add Domain</button>
+            <button id="btn-publish-shield" class="btn-primary">Publish Shield Rules to CDN</button>
+          </div>
+          <div id="shield-domains" class="chip-grid"></div>
+        </div>
+      </section>
+
+      <!-- Speed Dial Shortcuts Tab -->
+      <section class="tab-panel" id="tab-shortcuts">
+        <div class="card">
+          <h3>Default Speed Dial Shortcuts (Max 6)</h3>
+          <div class="form-grid">
+            <label>Title <input id="sd-title" type="text" placeholder="YouTube" /></label>
+            <label>URL <input id="sd-url" type="url" placeholder="https://www.youtube.com" /></label>
+            <label>Accent Color <input id="sd-color" type="color" value="#fa1e4e" /></label>
+          </div>
+          <div class="row-actions">
+            <button id="btn-add-sd" class="btn-ghost">+ Add Shortcut</button>
+            <button id="btn-publish-sd" class="btn-primary">Publish Shortcuts to CDN</button>
+          </div>
+          <div id="sd-list" class="list-wrap"></div>
+        </div>
+      </section>
+
+      <!-- Connection & Credentials Tab -->
+      <section class="tab-panel" id="tab-connection">
+        <div class="card">
+          <h3>GitHub + jsDelivr &amp; Cloudflare Worker Credentials</h3>
+          <p class="hint">Stored locally in your browser's <code>localStorage</code> only — never committed to Git.</p>
+          <div class="form-grid">
+            <label class="full">GitHub Repo <input id="cfg-repo" type="text" value="pahansathsara837-del/PS-Browser" /></label>
+            <label class="full">GitHub Fine-Grained PAT (Contents: Read &amp; Write) <input id="cfg-gh-pat" type="password" placeholder="ghp_..." /></label>
+            <label class="full">Cloudflare Worker URL <input id="cfg-worker-url" type="url" placeholder="https://psb-cloud-worker.your-subdomain.workers.dev" /></label>
+            <label class="full">Worker Admin Secret (X-Admin-Secret) <input id="cfg-admin-secret" type="password" placeholder="Your ADMIN_SECRET" /></label>
+          </div>
+          <button id="btn-save-cfg" class="btn-primary">Save Connection Settings</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>

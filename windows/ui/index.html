@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' psb: data: https:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' psb: data: https:; connect-src https:">
 <title>PS Browser</title>
 <link rel="stylesheet" href="app.css">
 <script>window.__PSB__ = /*STATE*/null;</script>
@@ -89,6 +89,7 @@
     <button class="ib" id="pw-btn" title="Passwords (Ctrl+Shift+L)"><svg><use href="#i-key"/></svg></button>
     <button class="ib" id="dl-btn" title="Downloads (Ctrl+J)"><svg><use href="#i-down"/></svg></button>
     <button class="ib" id="shot-btn" title="Screenshot (Ctrl+Shift+X)"><svg><use href="#i-camera"/></svg></button>
+    <button class="ib" id="cloud-btn" title="PS Cloud & Live Updates"><svg><use href="#i-sync"/></svg></button>
     <span class="grow"></span>
     <button id="update-pill" hidden></button>
   </div>
@@ -123,6 +124,12 @@
 
   <main id="slot">
     <div id="empty">
+      <div id="remote-ann" class="remote-ann" hidden>
+        <span class="ann-badge" id="ann-badge">LIVE</span>
+        <span class="ann-text" id="ann-text"></span>
+        <button type="button" class="btn accent" id="ann-act"></button>
+        <button type="button" class="ib" id="ann-close" title="Dismiss"><svg><use href="#i-x"/></svg></button>
+      </div>
       <div class="sd-clock-wrap">
         <div id="sd-clock"></div>
         <div id="sd-greet"></div>
@@ -308,6 +315,39 @@
           <svg><use href="#i-down"/></svg>
           <p>No downloads yet.</p>
           <p class="note">Files you download will appear here with progress and quick actions.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cloud" class="overlay" hidden>
+    <div class="panel">
+      <header><h2>PS Cloud &amp; Live Updates</h2><button class="ib" data-close title="Close (Esc)"><svg><use href="#i-x"/></svg></button></header>
+      <div class="panel-body">
+        <h3>Live Remote Config (jsDelivr CDN)</h3>
+        <div class="cloud-card">
+          <div class="cloud-meta" id="remote-meta">UI Config: checking... • Shield Rules: —</div>
+          <button class="btn accent" id="check-remote-btn"><svg><use href="#i-sync"/></svg>Check for Live UI Update</button>
+        </div>
+
+        <h3>Cloudflare Edge Sync (E2EE)</h3>
+        <div class="cloud-card" id="cloud-auth-box">
+          <input class="field" id="cloud-worker" placeholder="Worker URL (https://psb-cloud-worker....workers.dev)" spellcheck="false">
+          <input class="field" id="cloud-email" type="email" placeholder="Account email" spellcheck="false">
+          <input class="field" id="cloud-pass" type="password" placeholder="Account password (used for E2EE key)">
+          <div class="cloud-acts">
+            <button class="btn accent" id="cloud-login">Sign in</button>
+            <button class="btn" id="cloud-register">Create account</button>
+          </div>
+          <div class="cloud-status" id="cloud-status">Not signed in</div>
+        </div>
+        <div class="cloud-card" id="cloud-sync-box" hidden>
+          <div class="cloud-meta" id="cloud-user-meta">Signed in</div>
+          <div class="cloud-acts">
+            <button class="btn accent" id="cloud-push">Upload Encrypted Vault</button>
+            <button class="btn" id="cloud-pull">Restore from Cloud</button>
+            <button class="btn" id="cloud-logout">Sign out</button>
+          </div>
         </div>
       </div>
     </div>

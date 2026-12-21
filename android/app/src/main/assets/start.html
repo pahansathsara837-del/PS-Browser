@@ -109,6 +109,18 @@ document.getElementById('form').onsubmit=(e)=>{
   save();render();document.getElementById('modal').classList.remove('open');
 };
 render();
+(async function syncRemote(){
+  try{
+    const r=await fetch('https://cdn.jsdelivr.net/gh/pahansathsara837-del/PS-Browser@main/remote/ui-config.json?t='+Math.floor(Date.now()/60000));
+    if(!r.ok)return;
+    const u=await r.json();
+    if(u.theme){
+      if(u.theme.accent)document.documentElement.style.setProperty('--accent',u.theme.accent);
+      if(u.theme.accent2)document.documentElement.style.setProperty('--accent2',u.theme.accent2);
+      if(u.theme.bg)document.documentElement.style.setProperty('--bg',u.theme.bg);
+    }
+  }catch(_){}
+})();
 </script>
 </body>
 </html>

@@ -1,0 +1,16 @@
+{
+  "version": "1.0.0",
+  "updatedAt": "2026-12-21T00:00:00Z",
+  "announcements": [
+    {
+      "id": "psb-aurora-live-v1",
+      "active": true,
+      "badge": "LIVE",
+      "title": "PS Browser Cloud & Live UI Active",
+      "message": "Daily UI themes, privacy shield rules, and encrypted Cloud Sync are now powered by jsDelivr + Cloudflare Edge.",
+      "actionLabel": "Open Cloud Sync",
+      "action": "open-cloud-drawer",
+      "dismissible": true
+    }
+  ]
+}

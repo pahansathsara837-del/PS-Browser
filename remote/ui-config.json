@@ -1,0 +1,26 @@
+{
+  "version": "1.0.0",
+  "updatedAt": "2026-12-21T00:00:00Z",
+  "channel": "stable",
+  "theme": {
+    "name": "Crimson-Violet Aurora",
+    "accent": "#fa1e4e",
+    "accent2": "#8b5cf6",
+    "bg": "#09080e",
+    "panelBg": "rgba(18, 16, 28, 0.72)",
+    "glowIntensity": 1.0
+  },
+  "startPage": {
+    "greetingSuffix": "PS Browser",
+    "searchPlaceholder": "Ask anything or search the web...",
+    "showQuickNotes": true,
+    "showPrivacyShield": true,
+    "showSpeedDial": true
+  },
+  "features": {
+    "cloudSync": true,
+    "remoteAnnouncements": true,
+    "cosmeticShield": true,
+    "pqcTransport": true
+  }
+}

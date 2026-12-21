@@ -86,6 +86,7 @@ class MainActivity : AppCompatActivity() {
         searchEngine = prefs.getString("engine", "google") ?: "google"
 
         privacy = PrivacyEngine(this)
+        RemoteConfigEngine.refreshAsync()
 
         urlBar = findViewById(R.id.urlBar)
         btnShield = findViewById(R.id.btnShield)

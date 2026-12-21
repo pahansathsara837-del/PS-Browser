@@ -1362,8 +1362,220 @@ addEventListener('resize', () => requestAnimationFrame(reportLayout));
 
 applyMode();
 render();
+
+// --- Remote Live UI (jsDelivr CDN) & Cloudflare Edge E2EE Sync ---
+const REMOTE_CDN = 'https://cdn.jsdelivr.net/gh/pahansathsara837-del/PS-Browser@main/remote';
+let remoteInfo = { uiVer: 'local', shieldVer: 'local' };
+
+function openCloudDrawer() {
+  if (overlay && overlay !== 'cloud') closeSections();
+  overlay = 'cloud';
+  app.classList.add('dim');
+  send({ t: 'hide' });
+  reveal($('#cloud'));
+  renderCloudState();
+}
+
+$('#cloud-btn')?.addEventListener('click', openCloudDrawer);
+
+async function fetchRemoteConfig(manual = false) {
+  try {
+    const bust = `?t=${Math.floor(Date.now() / 60000)}`;
+    const [uiRes, annRes, shieldRes] = await Promise.all([
+      fetch(`${REMOTE_CDN}/ui-config.json${bust}`),
+      fetch(`${REMOTE_CDN}/announcements.json${bust}`),
+      fetch(`${REMOTE_CDN}/shield-rules.json${bust}`),
+    ]);
+    if (uiRes.ok) {
+      const ui = await uiRes.json();
+      remoteInfo.uiVer = ui.version || '1.0.0';
+      if (ui.theme) {
+        if (ui.theme.accent) document.documentElement.style.setProperty('--accent', ui.theme.accent);
+        if (ui.theme.accent2) document.documentElement.style.setProperty('--accent2', ui.theme.accent2);
+        if (ui.theme.bg) document.documentElement.style.setProperty('--bg', ui.theme.bg);
+      }
+      if (ui.startPage?.searchPlaceholder && $('#sd-input')) {
+        $('#sd-input').placeholder = ui.startPage.searchPlaceholder;
+      }
+    }
+    if (shieldRes.ok) {
+      const sh = await shieldRes.json();
+      remoteInfo.shieldVer = sh.version || '2.4.18';
+    }
+    if (annRes.ok) {
+      const annData = await annRes.json();
+      const active = (annData.announcements || []).find(
+        (a) => a.active && localStorage.getItem(`psb_ann_dim_${a.id}`) !== '1'
+      );
+      const bar = $('#remote-ann');
+      if (active && bar) {
+        $('#ann-badge').textContent = active.badge || 'LIVE';
+        $('#ann-text').textContent = `${active.title} — ${active.message}`;
+        const actBtn = $('#ann-act');
+        actBtn.textContent = active.actionLabel || 'Open';
+        actBtn.hidden = active.action === 'dismiss';
+        actBtn.onclick = () => {
+          if (active.action === 'open-cloud-drawer') openCloudDrawer();
+          else if (active.action === 'open-settings') send({ t: 'open', what: 'settings' });
+        };
+        $('#ann-close').onclick = () => {
+          localStorage.setItem(`psb_ann_dim_${active.id}`, '1');
+          bar.hidden = true;
+        };
+        bar.hidden = false;
+      }
+    }
+    renderCloudState();
+    if (manual) toast(`Live UI v${remoteInfo.uiVer} & Shield v${remoteInfo.shieldVer} synced`);
+  } catch {
+    if (manual) toast('Could not reach jsDelivr CDN (offline)');
+  }
+}
+
+function renderCloudState() {
+  const meta = $('#remote-meta');
+  if (meta) meta.textContent = `UI Config: v${remoteInfo.uiVer} • Shield Rules: v${remoteInfo.shieldVer}`;
+  const token = localStorage.getItem('psb_cloud_token');
+  const email = localStorage.getItem('psb_cloud_email');
+  const worker = localStorage.getItem('psb_cloud_worker') || '';
+  if ($('#cloud-worker') && !$('#cloud-worker').value) $('#cloud-worker').value = worker;
+  if ($('#cloud-auth-box')) $('#cloud-auth-box').hidden = Boolean(token);
+  if ($('#cloud-sync-box')) $('#cloud-sync-box').hidden = !token;
+  if (token && $('#cloud-user-meta')) {
+    const last = localStorage.getItem('psb_cloud_last') || 'never';
+    $('#cloud-user-meta').textContent = `${email || 'Signed in'} • Last sync: ${last}`;
+  }
+}
+
+async function deriveSyncKey(pass, email) {
+  const enc = new TextEncoder();
+  const base = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt: enc.encode(`psb-e2ee:${email}`), iterations: 100000, hash: 'SHA-256' },
+    base,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt', 'decrypt']
+  );
+}
+
+async function encryptVault(obj, pass, email) {
+  const key = await deriveSyncKey(pass, email);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const data = new TextEncoder().encode(JSON.stringify(obj));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, data);
+  return {
+    iv: btoa(String.fromCharCode(...iv)),
+    ciphertext: btoa(String.fromCharCode(...new Uint8Array(ct))),
+  };
+}
+
+async function decryptVault(ciphertextB64, ivB64, pass, email) {
+  const key = await deriveSyncKey(pass, email);
+  const iv = Uint8Array.from(atob(ivB64), (c) => c.charCodeAt(0));
+  const ct = Uint8Array.from(atob(ciphertextB64), (c) => c.charCodeAt(0));
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+async function cloudAuth(endpoint) {
+  const worker = ($('#cloud-worker').value || '').trim().replace(/\/$/, '');
+  const email = ($('#cloud-email').value || '').trim();
+  const password = $('#cloud-pass').value || '';
+  if (!worker || !email || password.length < 8) {
+    $('#cloud-status').textContent = 'Enter Worker URL, email, and 8+ char password';
+    return;
+  }
+  localStorage.setItem('psb_cloud_worker', worker);
+  $('#cloud-status').textContent = 'Connecting to Cloudflare Edge...';
+  try {
+    const res = await fetch(`${worker}${endpoint}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      $('#cloud-status').textContent = data.error || 'Auth failed';
+      return;
+    }
+    localStorage.setItem('psb_cloud_token', data.token);
+    localStorage.setItem('psb_cloud_email', email);
+    sessionStorage.setItem('psb_cloud_pass', password);
+    renderCloudState();
+    toast('Signed in to PS Cloud');
+  } catch (e) {
+    $('#cloud-status').textContent = 'Network error: ' + e.message;
+  }
+}
+
+$('#check-remote-btn')?.addEventListener('click', () => fetchRemoteConfig(true));
+$('#cloud-login')?.addEventListener('click', () => cloudAuth('/api/auth/login'));
+$('#cloud-register')?.addEventListener('click', () => cloudAuth('/api/auth/register'));
+$('#cloud-logout')?.addEventListener('click', () => {
+  localStorage.removeItem('psb_cloud_token');
+  sessionStorage.removeItem('psb_cloud_pass');
+  renderCloudState();
+});
+
+$('#cloud-push')?.addEventListener('click', async () => {
+  const worker = localStorage.getItem('psb_cloud_worker');
+  const token = localStorage.getItem('psb_cloud_token');
+  const email = localStorage.getItem('psb_cloud_email');
+  const pass = sessionStorage.getItem('psb_cloud_pass');
+  if (!worker || !token || !pass) return toast('Re-enter password to encrypt vault');
+  const payload = {
+    notes: localStorage.getItem('psb_notes') || '',
+    shortcuts: state.settings.shortcuts || [],
+    bookmarks: state.bookmarks || [],
+    workspaces: state.workspaces || [],
+  };
+  const enc = await encryptVault(payload, pass, email);
+  const res = await fetch(`${worker}/api/sync/vault`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify(enc),
+  });
+  if (res.ok) {
+    localStorage.setItem('psb_cloud_last', new Date().toLocaleTimeString());
+    renderCloudState();
+    toast('Encrypted vault uploaded to Cloudflare D1');
+  } else toast('Upload failed');
+});
+
+$('#cloud-pull')?.addEventListener('click', async () => {
+  const worker = localStorage.getItem('psb_cloud_worker');
+  const token = localStorage.getItem('psb_cloud_token');
+  const email = localStorage.getItem('psb_cloud_email');
+  const pass = sessionStorage.getItem('psb_cloud_pass');
+  if (!worker || !token || !pass) return toast('Re-enter password to decrypt vault');
+  try {
+    const res = await fetch(`${worker}/api/sync/vault`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const data = await res.json();
+    if (!data.vault) return toast('No cloud backup found yet');
+    const dec = await decryptVault(data.vault.ciphertext, data.vault.iv, pass, email);
+    if (typeof dec.notes === 'string') {
+      localStorage.setItem('psb_notes', dec.notes);
+      if ($('#sd-notes')) $('#sd-notes').value = dec.notes;
+    }
+    if (Array.isArray(dec.shortcuts)) {
+      state.settings.shortcuts = dec.shortcuts;
+      renderSpeedDial();
+      send({ t: 'set', key: 'shortcuts', value: dec.shortcuts });
+    }
+    localStorage.setItem('psb_cloud_last', new Date().toLocaleTimeString());
+    renderCloudState();
+    toast('Vault restored from Cloudflare D1');
+  } catch {
+    toast('Decryption failed (wrong password?)');
+  }
+});
+
 requestAnimationFrame(() => {
   app.classList.remove('booting');
   send({ t: 'ready' });
   reportLayout();
+  fetchRemoteConfig(false);
 });
