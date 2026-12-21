@@ -1,0 +1,21 @@
+name: PSBrowserIOS
+options:
+  bundleIdPrefix: com.psb
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  PSBrowserIOS:
+    type: application
+    platform: iOS
+    sources:
+      - path: PSBrowserIOS
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.psb.browser.ios
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_CFBundleDisplayName: PS Browser
+        MARKETING_VERSION: "0.2.0"
+        CURRENT_PROJECT_VERSION: "1"
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO

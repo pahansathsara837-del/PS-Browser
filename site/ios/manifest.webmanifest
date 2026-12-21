@@ -1,0 +1,18 @@
+{
+  "name": "PS Browser",
+  "short_name": "PS Browser",
+  "description": "Fast. Private. Beautifully Yours. Crimson-Violet Aurora iPhone Edition.",
+  "start_url": "/ios/",
+  "scope": "/ios/",
+  "display": "standalone",
+  "background_color": "#09090f",
+  "theme_color": "#09090f",
+  "icons": [
+    {
+      "src": "../assets/icon-256.png",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

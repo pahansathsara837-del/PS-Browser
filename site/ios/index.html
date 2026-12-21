@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>PS Browser — iPhone Edition</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PS Browser" />
+  <meta name="theme-color" content="#09090f" />
+  <link rel="apple-touch-icon" href="../assets/icon-256.png" />
+  <link rel="icon" type="image/png" href="../assets/favicon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="ios.css" />
+</head>
+<body>
+  <div class="aurora"></div>
+  <main class="shell">
+    <header class="top">
+      <div class="brand"><img src="../assets/icon-256.png" alt="PS" /><span>PS Browser</span></div>
+      <div class="ws-pills" id="ws-pills">
+        <button class="ws on" data-ws="Personal">Personal</button>
+        <button class="ws" data-ws="Work">Work</button>
+        <button class="ws" data-ws="Dev">Dev</button>
+      </div>
+    </header>
+
+    <section class="clock-wrap">
+      <div class="clock" id="clock">10:42</div>
+      <div class="greet" id="greet">Good evening — PS Browser</div>
+    </section>
+
+    <form class="search-box" id="search-form">
+      <select id="engine" aria-label="Search engine">
+        <option value="https://www.google.com/search?q=">Google</option>
+        <option value="https://duckduckgo.com/?q=">DuckDuckGo</option>
+        <option value="https://search.brave.com/search?q=">Brave</option>
+        <option value="https://www.startpage.com/sp/search?query=">Startpage</option>
+      </select>
+      <input id="q" type="search" placeholder="Ask anything or search the web..." autocomplete="off" spellcheck="false" />
+      <button type="submit" aria-label="Search">Go</button>
+    </form>
+
+    <section class="card">
+      <div class="card-head"><span>Speed Dial</span><button id="add-sd" class="mini-btn">+ Add</button></div>
+      <div class="sd-grid" id="sd-grid"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><span>Quick Notes</span><button id="add-note" class="mini-btn">+ Note</button></div>
+      <ul class="notes" id="notes"></ul>
+    </section>
+
+    <section class="card install-tip" id="install-tip">
+      <strong>Install on iPhone (Free)</strong>
+      <p>Tap Safari's <b>Share</b> button and choose <b>Add to Home Screen</b> for a full-screen PS Browser app icon.</p>
+    </section>
+  </main>
+  <script src="ios.js"></script>
+</body>
+</html>
