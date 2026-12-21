@@ -31,17 +31,28 @@ document.querySelectorAll(".nav-btn").forEach((btn) => {
   });
 });
 
-function rawUrl(path) {
-  return `https://raw.githubusercontent.com/${state.cfg.repo}/main/remote/${path}?t=${Date.now()}`;
+async function fetchManifest(path) {
+  if (state.cfg.pat) {
+    const res = await fetch(`https://api.github.com/repos/${state.cfg.repo}/contents/remote/${path}?t=${Date.now()}`, {
+      headers: {
+        Authorization: `Bearer ${state.cfg.pat}`,
+        Accept: "application/vnd.github.raw+json",
+      },
+    });
+    if (res.ok) return res.json();
+  }
+  const raw = await fetch(`https://raw.githubusercontent.com/${state.cfg.repo}/main/remote/${path}?t=${Date.now()}`);
+  if (!raw.ok) throw new Error(`HTTP ${raw.status} (Repo private? Make public for jsDelivr or save PAT in Setup)`);
+  return raw.json();
 }
 
 async function loadAllRemote() {
   try {
     const [ui, ann, sd, shield] = await Promise.all([
-      fetch(rawUrl("ui-config.json")).then((r) => r.json()),
-      fetch(rawUrl("announcements.json")).then((r) => r.json()),
-      fetch(rawUrl("shortcuts.json")).then((r) => r.json()),
-      fetch(rawUrl("shield-rules.json")).then((r) => r.json()),
+      fetchManifest("ui-config.json"),
+      fetchManifest("announcements.json"),
+      fetchManifest("shortcuts.json"),
+      fetchManifest("shield-rules.json"),
     ]);
 
     state.uiConfig = ui;
