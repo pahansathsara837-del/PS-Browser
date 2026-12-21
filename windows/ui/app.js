@@ -1194,9 +1194,9 @@ function updateClock() {
   const grt = $('#sd-greet');
   if (!clk || !grt) return;
   const d = new Date();
-  clk.textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  clk.textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
   const h = d.getHours();
-  grt.textContent = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  grt.textContent = (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + ' — PS Browser';
 }
 updateClock();
 setInterval(updateClock, 15000);

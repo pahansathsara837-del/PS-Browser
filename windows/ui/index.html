@@ -59,28 +59,26 @@
   <div class="edge" data-edge="bl"></div><div class="edge" data-edge="br"></div>
 
   <div id="nav" class="drag">
-    <div class="brand" aria-hidden="true"><span class="ring"></span></div>
+    <div class="ps-logo" title="PS Browser">PS</div>
+    <div id="workspaces"></div>
     <button class="ib" id="back" title="Back (Alt+Left)"><svg><use href="#i-back"/></svg></button>
     <button class="ib" id="fwd" title="Forward (Alt+Right)"><svg><use href="#i-fwd"/></svg></button>
     <button class="ib" id="reload" title="Reload (Ctrl+R)"><svg><use href="#i-reload"/></svg></button>
-    <span class="grow drag"></span>
     <button class="ib" id="fold" title="Hide sidebar (Ctrl+B)"><svg><use href="#i-sidebar"/></svg></button>
   </div>
 
-  <div id="omni" tabindex="0" title="Search or enter address (Ctrl+L)">
+  <div id="omni" tabindex="0" title="Search or enter URL (Ctrl+L)">
     <button id="shield" title="Shield"><svg><use href="#i-shield"/></svg><span class="count"></span></button>
-    <div class="addr"><span class="lead"></span><span class="site"></span><span class="rest"></span><span class="ph">Search or enter address</span></div>
+    <div class="addr"><span class="lead"></span><span class="site"></span><span class="rest"></span><span class="ph">Search or enter URL...</span></div>
     <button class="ib omni-act" id="reader-btn" title="Reader mode (F9)" hidden><svg><use href="#i-book"/></svg></button>
     <button class="ib omni-act" id="bm-btn" title="Bookmark this page (Ctrl+D)" hidden><svg><use href="#i-star"/></svg></button>
-    <span class="kbd">Ctrl L</span>
     <i class="load"></i>
   </div>
 
   <div id="tabs-area">
-    <div id="workspaces"></div>
     <div id="pinned"></div>
-    <button id="newtab"><svg><use href="#i-plus"/></svg><span>New tab</span><kbd>Ctrl T</kbd></button>
     <ol id="tabs"></ol>
+    <button id="newtab" title="New tab (Ctrl+T)"><svg><use href="#i-plus"/></svg><span>New tab</span><kbd>Ctrl T</kbd></button>
   </div>
 
   <div id="foot">
@@ -129,12 +127,10 @@
         <div id="sd-clock"></div>
         <div id="sd-greet"></div>
       </div>
-      <div class="psb-mark"><span class="halo"></span><span class="core"></span></div>
-      <h1>PS BROWSER</h1>
       <form id="sd-form" class="sd-search">
-        <svg><use href="#i-search"/></svg>
         <input id="sd-input" placeholder="Ask anything or search the web..." spellcheck="false" autocomplete="off">
         <span id="sd-engine" class="sd-eng">Google</span>
+        <button type="submit" class="sd-go" title="Search"><svg><use href="#i-search"/></svg></button>
       </form>
       <div class="bento-main">
         <div id="sd-grid" class="sd-grid"></div>
@@ -148,7 +144,7 @@
             </svg>
             <div class="gauge-val"><b id="st-blocked">0</b><span>Trackers Blocked</span></div>
           </div>
-          <div class="shield-sub"><span class="dot-on"></span>Shield Active <span>·</span> <b id="st-cleaned">0</b> cleaned <span>·</span> <b id="st-https">0</b> HTTPS</div>
+          <div class="shield-sub"><span class="dot-on"></span><span>Shield Active</span><span>·</span><b id="st-cleaned">0</b><span>cleaned</span><span>·</span><b id="st-https">0</b><span>HTTPS</span></div>
         </div>
         <div class="bento-card notes-card">
           <div class="bento-head"><svg><use href="#i-edit"/></svg><span>Quick Notes</span></div>
@@ -165,7 +161,6 @@
           <button type="submit" class="btn accent">Save</button>
         </div>
       </form>
-      <p><kbd>Ctrl T</kbd> new tab <span>·</span> <kbd>Ctrl K</kbd> find a tab <span>·</span> <kbd>Ctrl ,</kbd> settings</p>
     </div>
     <img id="snap" alt="" hidden>
   </main>
