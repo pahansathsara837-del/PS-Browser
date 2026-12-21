@@ -315,6 +315,7 @@ pub fn state(app: &App) -> Value {
             "activeWorkspace": s.active_workspace,
             "permissions": s.permissions,
             "shortcuts": s.shortcuts,
+            "bookmarks": s.bookmarks,
         },
         "offer": passwords::offer_json(app),
         "app": {
@@ -630,6 +631,14 @@ fn on_message(app: &mut App, v: Value) {
                 "zoomIn" => Cmd::ZoomIn,
                 "zoomOut" => Cmd::ZoomOut,
                 "zoomReset" => Cmd::ZoomReset,
+                "bookmark" => Cmd::Bookmark,
+                "bookmarks" => {
+                    open(app, "bookmarks");
+                    return;
+                }
+                "reader" => Cmd::ReaderMode,
+                "devtools" => Cmd::DevTools,
+                "history" => Cmd::History,
                 other => {
                     log!("unknown command {other}");
                     return;
@@ -667,6 +676,17 @@ fn on_message(app: &mut App, v: Value) {
         "perm" => {
             let decision = v["decision"].as_str().unwrap_or("deny");
             page::answer_permission(app, decision);
+        }
+        "bookmark" => {
+            let op = v["op"].as_str().unwrap_or_default();
+            if op == "remove" {
+                let url = v["url"].as_str().unwrap_or_default();
+                app.settings.bookmarks.retain(|b| b.url != url);
+                app.save_settings();
+                app::touch();
+            } else if op == "toggle" {
+                app.toggle_bookmark_active();
+            }
         }
         "complete" => {
             let q = v["q"].as_str().unwrap_or_default().to_string();

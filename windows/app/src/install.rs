@@ -164,7 +164,9 @@ fn register(exe: &Path) {
     set(
         UNINSTALL,
         Some("InstallLocation"),
-        &paths::install_dir().to_string_lossy(),
+        &exe.parent()
+            .map(|p| p.to_string_lossy().into_owned())
+            .unwrap_or_else(|| paths::install_dir().to_string_lossy().into_owned()),
     );
     set(
         UNINSTALL,
@@ -207,7 +209,17 @@ fn do_install() -> Result<PathBuf, String> {
     Ok(dest)
 }
 
-/// `void.exe --install`
+/// `psb.exe --register` — registers the current exe path in-place without copying.
+pub fn register_current() -> i32 {
+    unsafe {
+        let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok();
+    }
+    let exe = paths::exe();
+    register(&exe);
+    0
+}
+
+/// `psb.exe --install`
 pub fn install(launch: bool) -> i32 {
     unsafe {
         let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok();
@@ -270,7 +282,11 @@ pub fn uninstall() -> i32 {
             MB_YESNO | MB_ICONQUESTION,
         )
     } == IDYES;
-    let mut dirs = vec![paths::install_dir()];
+    let installed_dir = paths::exe()
+        .parent()
+        .map(|p| p.to_path_buf())
+        .unwrap_or_else(paths::install_dir);
+    let mut dirs = vec![installed_dir];
     if wipe {
         dirs.push(paths::roaming());
         dirs.push(paths::local());

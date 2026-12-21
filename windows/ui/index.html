@@ -49,6 +49,7 @@
   <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.5a2 2 0 0 1 2-2h4.3l2 2H18.5a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 6v12M15.5 6v12"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 6l10 6-10 6z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4.5 5.5A2.5 2.5 0 0 1 7 3h12.5v16.5H7a2.5 2.5 0 0 0-2.5 2.5z"/><path d="M4.5 19.5V5.5"/></symbol>
 </svg>
 
 <div id="app" class="vertical booting">
@@ -69,6 +70,8 @@
   <div id="omni" tabindex="0" title="Search or enter address (Ctrl+L)">
     <button id="shield" title="Shield"><svg><use href="#i-shield"/></svg><span class="count"></span></button>
     <div class="addr"><span class="lead"></span><span class="site"></span><span class="rest"></span><span class="ph">Search or enter address</span></div>
+    <button class="ib omni-act" id="reader-btn" title="Reader mode (F9)" hidden><svg><use href="#i-book"/></svg></button>
+    <button class="ib omni-act" id="bm-btn" title="Bookmark this page (Ctrl+D)" hidden><svg><use href="#i-star"/></svg></button>
     <span class="kbd">Ctrl L</span>
     <i class="load"></i>
   </div>
@@ -84,6 +87,7 @@
     <button class="ib" id="settings-btn" title="Settings (Ctrl+,)"><svg><use href="#i-gear"/></svg></button>
     <button class="ib" id="private-btn" title="Private tab (Ctrl+Shift+N)"><svg><use href="#i-mask"/></svg></button>
     <button class="ib" id="layout-btn" title="Tabs on top or side (Ctrl+Shift+S)"><svg><use href="#i-layout"/></svg></button>
+    <button class="ib" id="bm-open-btn" title="Bookmarks"><svg><use href="#i-star"/></svg></button>
     <button class="ib" id="pw-btn" title="Passwords (Ctrl+Shift+L)"><svg><use href="#i-key"/></svg></button>
     <button class="ib" id="dl-btn" title="Downloads (Ctrl+J)"><svg><use href="#i-down"/></svg></button>
     <button class="ib" id="shot-btn" title="Screenshot (Ctrl+Shift+X)"><svg><use href="#i-camera"/></svg></button>
@@ -121,6 +125,10 @@
 
   <main id="slot">
     <div id="empty">
+      <div class="sd-clock-wrap">
+        <div id="sd-clock"></div>
+        <div id="sd-greet"></div>
+      </div>
       <div class="psb-mark"><span class="halo"></span><span class="core"></span></div>
       <h1>PS BROWSER</h1>
       <form id="sd-form" class="sd-search">
@@ -253,7 +261,7 @@
           <input name="username" placeholder="Username or email" spellcheck="false">
           <input name="password" type="password" placeholder="Password">
           <textarea name="note" rows="2" placeholder="Note (optional)"></textarea>
-          <div class="pw-form-row"><button type="button" class="btn" data-cancel>Cancel</button><button class="btn accent">Save</button></div>
+          <div class="pw-form-row"><button type="button" class="btn" id="pw-gen">Generate strong</button><span class="grow"></span><button type="button" class="btn" data-cancel>Cancel</button><button class="btn accent">Save</button></div>
         </form>
         <ul id="pw-list"></ul>
         <div id="pw-empty" class="pw-empty" hidden>
@@ -264,6 +272,20 @@
       </div>
     </div>
   </section>
+  <section id="bookmarks" class="overlay" hidden>
+    <div class="panel">
+      <header><h2>Bookmarks</h2><button class="ib" data-close title="Close (Esc)"><svg><use href="#i-x"/></svg></button></header>
+      <div class="panel-body">
+        <ul id="bm-list"></ul>
+        <div id="bm-empty" class="pw-empty" hidden>
+          <svg><use href="#i-star"/></svg>
+          <p>No bookmarks yet.</p>
+          <p class="note">Press Ctrl+D or click the star in the address bar to bookmark any page.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="downloads" class="overlay" hidden>
     <div class="panel wide">
       <header><h2>Downloads</h2><div class="dl-head-acts"><button class="btn" id="dl-clear">Clear finished</button><button class="ib" data-close title="Close (Esc)"><svg><use href="#i-x"/></svg></button></div></header>

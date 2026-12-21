@@ -269,6 +269,16 @@ function renderNav() {
   sh.title = off ? 'Shield is off' : paused ? `Shield paused on ${n.host}. Click to resume.` : `Shield: ${count} blocked on this page. Click to pause for this site.`;
   sh.hidden = !n;
 
+  const bmBtn = $('#bm-btn');
+  const rdBtn = $('#reader-btn');
+  if (bmBtn && rdBtn) {
+    const hasWeb = !!(n && n.url && /^https?:\/\//i.test(n.url));
+    bmBtn.hidden = !hasWeb;
+    rdBtn.hidden = !hasWeb;
+    const saved = hasWeb && (state.settings.bookmarks || []).some((b) => b.url === n.url);
+    bmBtn.classList.toggle('on', saved);
+  }
+
   $('#caps .title').textContent = active ? (active.title || '') : '';
   document.title = active ? `${active.title} - PS Browser` : 'PS Browser';
 
@@ -356,6 +366,7 @@ function render() {
   renderSettings();
   renderSpeedDial();
   if (overlay === 'downloads') renderDownloads();
+  if (overlay === 'bookmarks') renderBookmarks();
   if (state.app.askInstall && !installShown) {
     installShown = true;
     toast('Install PS Browser for this user?', [
@@ -387,7 +398,7 @@ function hideSnap() {
 async function hostOpened(what, snap) {
   await showSnap(snap);
   send({ t: 'hide' });
-  const kind = ['settings', 'menu', 'passwords', 'downloads'].includes(what) ? what : 'cmd';
+  const kind = ['settings', 'menu', 'passwords', 'downloads', 'bookmarks'].includes(what) ? what : 'cmd';
   if (overlay && overlay !== kind) closeSections();
   overlay = kind;
   app.classList.add('dim');
@@ -408,6 +419,11 @@ async function hostOpened(what, snap) {
   if (what === 'downloads') {
     renderDownloads();
     reveal($('#downloads'));
+    return;
+  }
+  if (what === 'bookmarks') {
+    renderBookmarks();
+    reveal($('#bookmarks'));
     return;
   }
   openCmd(what);
@@ -486,10 +502,35 @@ function cmdQuery() {
   return $('#cmd-input').value.trim();
 }
 
+const CMD_ACTIONS = [
+  { title: 'Bookmark this page', sub: 'Ctrl+D', icon: 'star', run: () => send({ t: 'cmd', name: 'bookmark' }) },
+  { title: 'Toggle Reader mode', sub: 'F9', icon: 'book', run: () => send({ t: 'cmd', name: 'reader' }) },
+  { title: 'Capture page screenshot', sub: 'Ctrl+Shift+X', icon: 'camera', run: () => send({ t: 'cmd', name: 'screenshot' }) },
+  { title: 'Open Downloads', sub: 'Ctrl+J', icon: 'down', run: () => send({ t: 'cmd', name: 'downloads' }) },
+  { title: 'Open Passwords', sub: 'Ctrl+Shift+L', icon: 'key', run: () => send({ t: 'cmd', name: 'passwords' }) },
+  { title: 'Open Bookmarks', sub: 'Saved sites', icon: 'star', run: () => openBookmarks() },
+  { title: 'Toggle sidebar / top tabs', sub: 'Ctrl+Shift+S', icon: 'layout', run: () => send({ t: 'cmd', name: 'layout' }) },
+  { title: 'Picture-in-picture video', sub: 'Ctrl+Shift+P', icon: 'pip', run: () => send({ t: 'cmd', name: 'pip' }) },
+  { title: 'Switch to Dark theme', sub: 'Appearance', icon: 'gear', run: () => send({ t: 'set', key: 'theme', value: 'dark' }) },
+  { title: 'Switch to Light theme', sub: 'Appearance', icon: 'gear', run: () => send({ t: 'set', key: 'theme', value: 'light' }) },
+  { title: 'Open DevTools', sub: 'F12', icon: 'gear', run: () => send({ t: 'cmd', name: 'devtools' }) },
+];
+
 function updateCmd() {
   const q = cmdQuery();
   const ql = q.toLowerCase();
   const items = [];
+  if (q.startsWith('>')) {
+    const aq = ql.slice(1).trim();
+    for (const a of CMD_ACTIONS) {
+      if (!aq || a.title.toLowerCase().includes(aq) || a.sub.toLowerCase().includes(aq)) {
+        items.push({ kind: 'action', icon: a.icon, title: a.title, sub: a.sub, key: 'Run', run: a.run });
+      }
+    }
+    cmdItems = items;
+    cmdSel = 0;
+    return drawCmd();
+  }
   if (q && cmdMode !== 'tabs' && cmdMode !== 'history') {
     const url = looksLikeUrl(q);
     items.push({ kind: 'go', icon: url ? 'globe' : 'search', title: url ? q : `Search for “${q}”`, sub: url ? '' : state.settings.engine, key: cmdMode === 'edit' ? 'Enter' : 'Open' });
@@ -528,7 +569,8 @@ function runItem(it, newTab) {
   if (!it) return;
   const m = newTab ? (cmdMode === 'private' ? 'private' : 'new') : cmdMode === 'tabs' || cmdMode === 'history' ? 'new' : cmdMode;
   closeOverlay();
-  if (it.kind === 'tab') send({ t: 'switch', id: it.id });
+  if (it.kind === 'action') it.run();
+  else if (it.kind === 'tab') send({ t: 'switch', id: it.id });
   else if (it.kind === 'url') send({ t: 'nav', input: it.url, mode: m === 'edit' ? 'edit' : m });
   else send({ t: 'nav', input: cmdQuery(), mode: m });
 }
@@ -560,6 +602,7 @@ $('#settings').addEventListener('pointerdown', (e) => { if (e.target.id === 'set
 $('#menu').addEventListener('pointerdown', (e) => { if (e.target.id === 'menu') closeOverlay(); });
 $('#passwords').addEventListener('pointerdown', (e) => { if (e.target.id === 'passwords') closeOverlay(); });
 $('#downloads').addEventListener('pointerdown', (e) => { if (e.target.id === 'downloads') closeOverlay(); });
+$('#bookmarks').addEventListener('pointerdown', (e) => { if (e.target.id === 'bookmarks') closeOverlay(); });
 
 function openMenu() {
   const { id, x, y } = pending || {};
@@ -850,6 +893,16 @@ $('#pw-form [data-cancel]').onclick = () => {
   $('#pw-form').hidden = true;
 };
 $('#pw-add').onclick = () => editLogin(null);
+$('#pw-gen')?.addEventListener('click', () => {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*-_';
+  const buf = new Uint32Array(18);
+  crypto.getRandomValues(buf);
+  const pass = [...buf].map((n) => chars[n % chars.length]).join('');
+  const field = formField('password');
+  field.value = pass;
+  field.type = 'text';
+  toast('Generated strong 18-character password');
+});
 $('#pw-import').onclick = () => send({ t: 'pw', op: 'import' });
 $('#pw-export').onclick = () => toast('The exported file holds your passwords in plain text.', [
   { label: 'Export', primary: true, run: () => send({ t: 'pw', op: 'export' }) },
@@ -1090,6 +1143,55 @@ $('#open-passwords').onclick = () => send({ t: 'cmd', name: 'passwords' });
 $('#pw-btn').onclick = () => send({ t: 'cmd', name: 'passwords' });
 $('#dl-btn').onclick = () => send({ t: 'cmd', name: 'downloads' });
 $('#shot-btn').onclick = () => send({ t: 'cmd', name: 'screenshot' });
+$('#bm-btn')?.addEventListener('click', (e) => { e.stopPropagation(); send({ t: 'cmd', name: 'bookmark' }); });
+$('#reader-btn')?.addEventListener('click', (e) => { e.stopPropagation(); send({ t: 'cmd', name: 'reader' }); });
+$('#bm-open-btn')?.addEventListener('click', () => openBookmarks());
+
+function openBookmarks() {
+  send({ t: 'cmd', name: 'bookmarks' });
+}
+
+function renderBookmarks() {
+  const list = $('#bm-list');
+  const empty = $('#bm-empty');
+  if (!list || !empty) return;
+  const items = state.settings.bookmarks || [];
+  empty.hidden = items.length > 0;
+  list.innerHTML = items.map((b, i) => {
+    const h = hostFromUrl(b.url);
+    return `<li class="bm-row" data-bm-i="${i}">${favHtml({ host: h, title: b.title })}` +
+      `<div class="bm-info"><span class="bm-ttl">${esc(b.title || h)}</span><span class="bm-url">${esc(b.url)}</span></div>` +
+      `<button class="ib" data-bm-del="${esc(b.url)}" title="Remove">${svg('trash')}</button></li>`;
+  }).join('');
+}
+
+$('#bm-list')?.addEventListener('click', (e) => {
+  const del = e.target.closest('[data-bm-del]');
+  if (del) {
+    e.stopPropagation();
+    return send({ t: 'bookmark', op: 'remove', url: del.dataset.bmDel });
+  }
+  const row = e.target.closest('[data-bm-i]');
+  if (row) {
+    const b = (state.settings.bookmarks || [])[Number(row.dataset.bmI)];
+    if (b) {
+      closeOverlay();
+      send({ t: 'nav', input: b.url, mode: 'new' });
+    }
+  }
+});
+
+function updateClock() {
+  const clk = $('#sd-clock');
+  const grt = $('#sd-greet');
+  if (!clk || !grt) return;
+  const d = new Date();
+  clk.textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const h = d.getHours();
+  grt.textContent = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+}
+updateClock();
+setInterval(updateClock, 15000);
 $('#sd-form')?.addEventListener('submit', (e) => {
   e.preventDefault();
   const q = $('#sd-input').value.trim();

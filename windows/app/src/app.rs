@@ -250,6 +250,8 @@ pub enum Cmd {
     ZoomIn,
     ZoomOut,
     ZoomReset,
+    Bookmark,
+    ReaderMode,
 }
 
 /// Default key map (section 7 of the docs). Decided synchronously in the
@@ -285,6 +287,7 @@ pub fn keymap(vk: u32, key_down: bool) -> Option<Cmd> {
             VK_0 => ZoomReset,
             VK_OEM_PLUS | VK_ADD => ZoomIn,
             VK_OEM_MINUS | VK_SUBTRACT => ZoomOut,
+            _ if letter(b'D') => Bookmark,
             k if (VK_1.0..=VK_8.0).contains(&k.0) => Jump((k.0 - VK_1.0) as usize),
             _ => return None,
         },
@@ -310,6 +313,7 @@ pub fn keymap(vk: u32, key_down: bool) -> Option<Cmd> {
         (false, false, false) => match vk {
             VK_F5 => Reload,
             VK_F6 => Focus,
+            VK_F9 => ReaderMode,
             VK_F12 => DevTools,
             _ => return None,
         },
@@ -602,6 +606,31 @@ impl App {
         touch();
     }
 
+    pub fn toggle_bookmark_active(&mut self) {
+        let Some(t) = self.active_tab() else { return };
+        let url = t.url.clone();
+        if url.is_empty() || url.starts_with("psb://") {
+            return;
+        }
+        let title = if t.title.is_empty() {
+            url.clone()
+        } else {
+            t.title.clone()
+        };
+        if let Some(i) = self.settings.bookmarks.iter().position(|b| b.url == url) {
+            self.settings.bookmarks.remove(i);
+            self.save_settings();
+            ui::toast(self, "Bookmark removed");
+        } else {
+            self.settings
+                .bookmarks
+                .insert(0, crate::store::Bookmark { title, url });
+            self.save_settings();
+            ui::toast(self, "Bookmarked!");
+        }
+        touch();
+    }
+
     pub fn navigate_active(&mut self, url: &str) {
         match self.active {
             Some(id) => page::navigate(self, id, url),
@@ -728,6 +757,8 @@ impl App {
             Cmd::ZoomIn => page::zoom_step(self, 0.1),
             Cmd::ZoomOut => page::zoom_step(self, -0.1),
             Cmd::ZoomReset => page::zoom_reset(self),
+            Cmd::Bookmark => self.toggle_bookmark_active(),
+            Cmd::ReaderMode => page::toggle_reader(self),
             Cmd::Prev | Cmd::Next => {}
         }
         touch();
@@ -840,6 +871,7 @@ pub fn with_app<R>(f: impl FnOnce(&mut App) -> R) -> Option<R> {
 struct Args {
     urls: Vec<String>,
     install: bool,
+    register: bool,
     no_launch: bool,
     uninstall: bool,
     relaunch: Option<u32>,
@@ -850,6 +882,7 @@ fn args() -> Args {
     let mut a = Args {
         urls: Vec::new(),
         install: false,
+        register: false,
         no_launch: false,
         uninstall: false,
         relaunch: None,
@@ -859,6 +892,7 @@ fn args() -> Args {
     while let Some(arg) = it.next() {
         match arg.as_str() {
             "--install" => a.install = true,
+            "--register" => a.register = true,
             "--no-launch" => a.no_launch = true,
             "--uninstall" => a.uninstall = true,
             "--relaunch" => a.relaunch = it.next().and_then(|p| p.parse().ok()),
@@ -884,6 +918,9 @@ pub fn main() -> i32 {
     updater::cleanup_old();
     if a.uninstall {
         return install::uninstall();
+    }
+    if a.register {
+        return install::register_current();
     }
     if a.install {
         return install::install(!a.no_launch);

@@ -21,6 +21,12 @@ pub struct Shortcut {
     pub url: String,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Bookmark {
+    pub title: String,
+    pub url: String,
+}
+
 fn default_shortcuts() -> Vec<Shortcut> {
     vec![
         Shortcut {
@@ -80,6 +86,7 @@ pub struct Settings {
     pub zoom: HashMap<String, f64>,
     pub permissions: HashMap<String, HashMap<String, String>>,
     pub shortcuts: Vec<Shortcut>,
+    pub bookmarks: Vec<Bookmark>,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
@@ -124,6 +131,7 @@ impl Default for Settings {
             zoom: HashMap::new(),
             permissions: HashMap::new(),
             shortcuts: default_shortcuts(),
+            bookmarks: Vec::new(),
         }
     }
 }

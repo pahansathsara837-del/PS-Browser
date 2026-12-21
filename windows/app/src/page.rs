@@ -1336,3 +1336,26 @@ pub fn screenshot_active(app: &mut App) {
         );
     }
 }
+
+pub fn toggle_reader(app: &mut App) {
+    let Some(wv) = app.active_wv() else { return };
+    let script = r#"(()=>{
+      const id='__psb_reader';
+      const old=document.getElementById(id);
+      if(old){old.remove();document.body.style.overflow='';return;}
+      const src=document.querySelector('article,main,[role=main]')||document.body;
+      const title=document.title||'Reader';
+      const paras=[...src.querySelectorAll('h1,h2,h3,p,blockquote,pre,li')].filter(el=>el.innerText.trim().length>20).map(el=>{const tag=el.tagName.toLowerCase();return `<${tag}>${el.innerText.replace(/</g,'&lt;')}</${tag}>`}).join('');
+      if(!paras){return;}
+      const d=document.createElement('div');
+      d.id=id;
+      d.style.cssText='position:fixed;inset:0;z-index:2147483646;overflow:auto;background:#0b0a10;color:#f0edf7;padding:48px 24px;font:18px/1.75 "Segoe UI",system-ui,sans-serif';
+      d.innerHTML=`<div style="max-width:680px;margin:0 auto"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;padding-bottom:14px;border-bottom:1px solid #2a253d"><span style="font:600 12px monospace;letter-spacing:1.5px;color:#fa1e4e">PS BROWSER READER</span><button onclick="document.getElementById('${id}').remove();document.body.style.overflow=''" style="background:#1b1828;color:#f0edf7;border:1px solid #2a253d;border-radius:8px;padding:6px 14px;cursor:pointer">Exit (F9)</button></div><h1 style="font-size:30px;line-height:1.25;margin:0 0 20px">${title.replace(/</g,'&lt;')}</h1>${paras}</div>`;
+      document.body.style.overflow='hidden';
+      document.body.appendChild(d);
+    })()"#;
+    let h = ExecuteScriptCompletedHandler::create(Box::new(|_, _| Ok(())));
+    unsafe {
+        let _ = wv.ExecuteScript(&web::hs(script), &h);
+    }
+}
