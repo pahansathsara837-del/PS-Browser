@@ -5,7 +5,6 @@ mod win {
     use std::cell::RefCell;
     use std::path::{Path, PathBuf};
     use windows::Win32::Foundation::{COLORREF, HINSTANCE, HWND, LPARAM, LRESULT, RECT, WPARAM};
-    use windows::Win32::Graphics::Dwm::{DWMWA_USE_IMMERSIVE_DARK_MODE, DwmSetWindowAttribute};
     use windows::Win32::Graphics::Gdi::*;
     use windows::Win32::System::Com::{
         CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED, CoCreateInstance, CoInitializeEx,
@@ -31,11 +30,12 @@ mod win {
     #[cfg(not(target_env = "gnu"))]
     const WEBVIEW_LOADER: Option<&[u8]> = None;
 
-    const CLASS: PCWSTR = w!("PSBrowserSetupWizard");
-    const BG_COLOR: COLORREF = COLORREF(0x00100A0B); // #0B0A10
-    const SURFACE_COLOR: COLORREF = COLORREF(0x001C1113); // #13111C
-    const TEXT_COLOR: COLORREF = COLORREF(0x00F7EDF0); // #F0EDF7
-    const MUTED_COLOR: COLORREF = COLORREF(0x00B0929A); // #9A92B0
+    const CLASS: PCWSTR = w!("PSBrowserWhiteSetup");
+    // Pure White + Soft Pearl Fluent palette (COLORREF is 0x00BBGGRR)
+    const BG_COLOR: COLORREF = COLORREF(0x00FFFFFF); // #FFFFFF
+    const PEARL_COLOR: COLORREF = COLORREF(0x00FAF6F4); // #F4F6FA
+    const TEXT_COLOR: COLORREF = COLORREF(0x001C1114); // #14111C
+    const MUTED_COLOR: COLORREF = COLORREF(0x00725A61); // #615A72
     const ACCENT_COLOR: COLORREF = COLORREF(0x004E1EFA); // #FA1E4E
 
     const ID_PATH: isize = 101;
@@ -46,28 +46,40 @@ mod win {
     const ID_CHK_LAUNCH: isize = 106;
     const ID_PROGRESS: isize = 107;
     const ID_STATUS: isize = 108;
-    const ID_INSTALL: isize = 109;
-    const ID_CANCEL: isize = 110;
-    const WM_STEP: u32 = WM_APP + 1;
+    const ID_PRIMARY: isize = 109;
+    const ID_SECONDARY: isize = 110;
+    const ID_TERTIARY: isize = 111;
+    const WM_RUN_INSTALL: u32 = WM_APP + 1;
 
     struct Ui {
         hwnd: HWND,
+        icon: HICON,
+        step: u8, // 1 = Welcome, 2 = Options, 3 = Installing/Done
+        step_lbl: HWND,
+        // Step 1
+        s1_head: HWND,
+        s1_desc: HWND,
+        // Step 2
+        s2_lbl: HWND,
         path_edit: HWND,
         browse_btn: HWND,
         chk_desktop: HWND,
         chk_start: HWND,
         chk_reg: HWND,
         chk_launch: HWND,
-        progress: HWND,
+        // Step 3
+        s3_head: HWND,
+        s3_feat: HWND,
         status: HWND,
-        install_btn: HWND,
-        cancel_btn: HWND,
+        progress: HWND,
+        // Footer buttons
+        primary_btn: HWND,
+        secondary_btn: HWND,
+        tertiary_btn: HWND,
+        // Resources
         bg_brush: HBRUSH,
-        surface_brush: HBRUSH,
+        pearl_brush: HBRUSH,
         accent_brush: HBRUSH,
-        font: HFONT,
-        title_font: HFONT,
-        installed_exe: Option<PathBuf>,
         installing: bool,
     }
 
@@ -127,15 +139,15 @@ mod win {
             let opts = base.GetOptions().ok()?;
             base.SetOptions(opts | FOS_PICKFOLDERS | FOS_FORCEFILESYSTEM)
                 .ok()?;
-            if !current.is_empty() && Path::new(current).exists() {
-                if let Ok(item) = windows::Win32::UI::Shell::SHCreateItemFromParsingName::<
+            if !current.is_empty()
+                && Path::new(current).exists()
+                && let Ok(item) = windows::Win32::UI::Shell::SHCreateItemFromParsingName::<
                     _,
                     _,
                     windows::Win32::UI::Shell::IShellItem,
                 >(&hs(current), None)
-                {
-                    let _ = base.SetFolder(&item);
-                }
+            {
+                let _ = base.SetFolder(&item);
             }
             base.Show(Some(owner)).ok()?;
             let item = base.GetResult().ok()?;
@@ -163,7 +175,70 @@ mod win {
         unsafe { SendMessageW(hwnd, BM_GETCHECK, Some(WPARAM(0)), Some(LPARAM(0))).0 == 1 }
     }
 
-    fn set_status(hwnd: HWND, text: &str, pct: usize) {
+    fn show_ctrl(h: HWND, on: bool) {
+        unsafe {
+            let _ = ShowWindow(h, if on { SW_SHOW } else { SW_HIDE });
+        }
+    }
+
+    fn set_step(step: u8) {
+        UI.with(|u| {
+            let mut g = u.borrow_mut();
+            let Some(ui) = g.as_mut() else { return };
+            ui.step = step;
+            let s1 = step == 1;
+            let s2 = step == 2;
+            let s3 = step == 3;
+            show_ctrl(ui.s1_head, s1);
+            show_ctrl(ui.s1_desc, s1);
+
+            show_ctrl(ui.s2_lbl, s2);
+            show_ctrl(ui.path_edit, s2);
+            show_ctrl(ui.browse_btn, s2);
+            show_ctrl(ui.chk_desktop, s2);
+            show_ctrl(ui.chk_start, s2);
+            show_ctrl(ui.chk_reg, s2);
+            show_ctrl(ui.chk_launch, s2);
+
+            show_ctrl(ui.s3_head, s3);
+            show_ctrl(ui.s3_feat, s3);
+            show_ctrl(ui.status, s3);
+            show_ctrl(ui.progress, s3);
+
+            unsafe {
+                match step {
+                    1 => {
+                        let _ = SetWindowTextW(ui.step_lbl, w!("Step 1 of 3  •  Welcome"));
+                        let _ = SetWindowTextW(ui.primary_btn, w!("Accept & Install"));
+                        let _ = SetWindowTextW(ui.secondary_btn, w!("Options"));
+                        let _ = SetWindowTextW(ui.tertiary_btn, w!("Cancel"));
+                        show_ctrl(ui.primary_btn, true);
+                        show_ctrl(ui.secondary_btn, true);
+                    }
+                    2 => {
+                        let _ = SetWindowTextW(ui.step_lbl, w!("Step 2 of 3  •  Install Options"));
+                        let _ = SetWindowTextW(ui.primary_btn, w!("Install Now"));
+                        let _ = SetWindowTextW(ui.secondary_btn, w!("Back"));
+                        let _ = SetWindowTextW(ui.tertiary_btn, w!("Cancel"));
+                        show_ctrl(ui.primary_btn, true);
+                        show_ctrl(ui.secondary_btn, true);
+                    }
+                    _ => {
+                        let _ = SetWindowTextW(
+                            ui.step_lbl,
+                            w!("Step 3 of 3  •  Installing PS Browser"),
+                        );
+                        show_ctrl(ui.primary_btn, false);
+                        show_ctrl(ui.secondary_btn, false);
+                        let _ = SetWindowTextW(ui.tertiary_btn, w!("Please wait..."));
+                        let _ = EnableWindow(ui.tertiary_btn, false);
+                    }
+                }
+            }
+        });
+    }
+
+    fn set_status(text: &str, pct: usize) {
         UI.with(|u| {
             if let Some(ui) = u.borrow().as_ref() {
                 unsafe {
@@ -172,7 +247,6 @@ mod win {
                 }
             }
         });
-        let _ = hwnd;
     }
 
     fn perform_install(
@@ -182,44 +256,37 @@ mod win {
         register: bool,
         launch: bool,
     ) -> Result<PathBuf, String> {
-        let hwnd = UI
-            .with(|u| u.borrow().as_ref().map(|x| x.hwnd))
-            .unwrap_or_default();
-        set_status(hwnd, "Creating installation folder...", 15);
+        set_status("Creating installation folder...", 15);
         std::fs::create_dir_all(&dir).map_err(|e| format!("Cannot create folder: {e}"))?;
 
-        set_status(hwnd, "Installing PS Browser (psb.exe)...", 45);
+        set_status("Extracting PS Browser (psb.exe)...", 45);
         let exe_path = dir.join("psb.exe");
         std::fs::write(&exe_path, PSB_EXE)
             .map_err(|e| format!("Cannot write psb.exe (close PS Browser if running): {e}"))?;
 
         if let Some(loader) = WEBVIEW_LOADER {
-            set_status(hwnd, "Installing WebView2Loader.dll...", 65);
+            set_status("Installing WebView2Loader.dll...", 65);
             let _ = std::fs::write(dir.join("WebView2Loader.dll"), loader);
         }
 
         if register {
-            set_status(
-                hwnd,
-                "Registering Windows browser & file associations...",
-                80,
-            );
+            set_status("Registering Windows browser & file handlers...", 80);
             let _ = std::process::Command::new(&exe_path)
                 .arg("--register")
                 .status();
         }
 
         if start_menu && let Some(link) = start_menu_link() {
-            set_status(hwnd, "Creating Start Menu shortcut...", 90);
+            set_status("Creating Start Menu shortcut...", 90);
             create_shortcut(&exe_path, &link);
         }
 
         if desktop && let Some(link) = desktop_link() {
-            set_status(hwnd, "Creating Desktop shortcut...", 95);
+            set_status("Creating Desktop shortcut...", 95);
             create_shortcut(&exe_path, &link);
         }
 
-        set_status(hwnd, "Installation complete!", 100);
+        set_status("PS Browser is ready!", 100);
         if launch {
             let _ = std::process::Command::new(&exe_path).spawn();
         }
@@ -227,6 +294,7 @@ mod win {
     }
 
     fn start_install() {
+        set_step(3);
         let (hwnd, dir, desktop, start_menu, register, launch) = UI.with(|u| {
             let mut g = u.borrow_mut();
             let ui = g.as_mut().unwrap();
@@ -234,12 +302,6 @@ mod win {
                 return (ui.hwnd, PathBuf::new(), false, false, false, false);
             }
             ui.installing = true;
-            unsafe {
-                let _ = EnableWindow(ui.install_btn, false);
-                let _ = EnableWindow(ui.browse_btn, false);
-                let _ = EnableWindow(ui.path_edit, false);
-                let _ = EnableWindow(ui.cancel_btn, false);
-            }
             let dir = PathBuf::from(get_text(ui.path_edit).trim());
             (
                 ui.hwnd,
@@ -254,14 +316,13 @@ mod win {
             return;
         }
         match perform_install(dir, desktop, start_menu, register, launch) {
-            Ok(exe_path) => {
+            Ok(_) => {
                 UI.with(|u| {
                     if let Some(ui) = u.borrow_mut().as_mut() {
-                        ui.installed_exe = Some(exe_path);
                         ui.installing = false;
                         unsafe {
-                            let _ = SetWindowTextW(ui.cancel_btn, w!("Finish"));
-                            let _ = EnableWindow(ui.cancel_btn, true);
+                            let _ = SetWindowTextW(ui.tertiary_btn, w!("Finish"));
+                            let _ = EnableWindow(ui.tertiary_btn, true);
                         }
                     }
                 });
@@ -276,11 +337,9 @@ mod win {
                     if let Some(ui) = u.borrow_mut().as_mut() {
                         ui.installing = false;
                         unsafe {
-                            let _ = EnableWindow(ui.install_btn, true);
-                            let _ = EnableWindow(ui.browse_btn, true);
-                            let _ = EnableWindow(ui.path_edit, true);
-                            let _ = EnableWindow(ui.cancel_btn, true);
-                            let _ = SetWindowTextW(ui.status, &hs("Installation failed."));
+                            let _ = SetWindowTextW(ui.tertiary_btn, w!("Close"));
+                            let _ = EnableWindow(ui.tertiary_btn, true);
+                            let _ = SetWindowTextW(ui.status, w!("Installation failed."));
                             MessageBoxW(
                                 Some(ui.hwnd),
                                 &hs(&err),
@@ -299,7 +358,15 @@ mod win {
             match msg {
                 WM_CTLCOLORSTATIC | WM_CTLCOLORBTN => {
                     let hdc = HDC(wparam.0 as _);
-                    SetTextColor(hdc, TEXT_COLOR);
+                    let ctrl_hwnd = HWND(lparam.0 as _);
+                    let is_muted = UI.with(|u| {
+                        u.borrow().as_ref().is_some_and(|ui| {
+                            ctrl_hwnd == ui.step_lbl
+                                || ctrl_hwnd == ui.s1_desc
+                                || ctrl_hwnd == ui.s3_feat
+                        })
+                    });
+                    SetTextColor(hdc, if is_muted { MUTED_COLOR } else { TEXT_COLOR });
                     SetBkColor(hdc, BG_COLOR);
                     UI.with(|u| {
                         u.borrow()
@@ -311,11 +378,11 @@ mod win {
                 WM_CTLCOLOREDIT => {
                     let hdc = HDC(wparam.0 as _);
                     SetTextColor(hdc, TEXT_COLOR);
-                    SetBkColor(hdc, SURFACE_COLOR);
+                    SetBkColor(hdc, PEARL_COLOR);
                     UI.with(|u| {
                         u.borrow()
                             .as_ref()
-                            .map(|ui| LRESULT(ui.surface_brush.0 as isize))
+                            .map(|ui| LRESULT(ui.pearl_brush.0 as isize))
                             .unwrap_or_else(|| DefWindowProcW(hwnd, msg, wparam, lparam))
                     })
                 }
@@ -333,6 +400,17 @@ mod win {
                                 bottom: 4,
                             };
                             FillRect(hdc, &top_bar, ui.accent_brush);
+                            let footer_band = RECT {
+                                left: 0,
+                                top: rc.bottom - 64,
+                                right: rc.right,
+                                bottom: rc.bottom,
+                            };
+                            FillRect(hdc, &footer_band, ui.pearl_brush);
+                            if !ui.icon.is_invalid() {
+                                let _ =
+                                    DrawIconEx(hdc, 28, 22, ui.icon, 40, 40, 0, None, DI_NORMAL);
+                            }
                         }
                     });
                     let _ = EndPaint(hwnd, &ps);
@@ -359,17 +437,25 @@ mod win {
                                 });
                             }
                         }
-                        ID_INSTALL => {
-                            let _ = PostMessageW(Some(hwnd), WM_STEP, WPARAM(0), LPARAM(0));
+                        ID_PRIMARY => {
+                            let _ = PostMessageW(Some(hwnd), WM_RUN_INSTALL, WPARAM(0), LPARAM(0));
                         }
-                        ID_CANCEL => {
+                        ID_SECONDARY => {
+                            let step = UI.with(|u| u.borrow().as_ref().map_or(1, |ui| ui.step));
+                            if step == 1 {
+                                set_step(2);
+                            } else if step == 2 {
+                                set_step(1);
+                            }
+                        }
+                        ID_TERTIARY => {
                             let _ = PostMessageW(Some(hwnd), WM_CLOSE, WPARAM(0), LPARAM(0));
                         }
                         _ => {}
                     }
                     LRESULT(0)
                 }
-                WM_STEP => {
+                WM_RUN_INSTALL => {
                     start_install();
                     LRESULT(0)
                 }
@@ -403,7 +489,7 @@ mod win {
         unsafe {
             let instance: HINSTANCE = GetModuleHandleW(None).unwrap_or_default().into();
             let bg_brush = CreateSolidBrush(BG_COLOR);
-            let surface_brush = CreateSolidBrush(SURFACE_COLOR);
+            let pearl_brush = CreateSolidBrush(PEARL_COLOR);
             let accent_brush = CreateSolidBrush(ACCENT_COLOR);
             let icon = LoadIconW(Some(instance), PCWSTR(1 as _)).unwrap_or_default();
 
@@ -421,8 +507,8 @@ mod win {
             };
             RegisterClassExW(&class);
 
-            let w = 520;
-            let h = 410;
+            let w = 560;
+            let h = 420;
             let sw = GetSystemMetrics(SM_CXSCREEN);
             let sh = GetSystemMetrics(SM_CYSCREEN);
             let x = (sw - w) / 2;
@@ -443,14 +529,6 @@ mod win {
                 None,
             )
             .expect("setup window");
-
-            let dark: i32 = 1;
-            let _ = DwmSetWindowAttribute(
-                hwnd,
-                DWMWA_USE_IMMERSIVE_DARK_MODE,
-                (&dark as *const i32).cast(),
-                size_of::<i32>() as u32,
-            );
 
             let font = CreateFontW(
                 -14,
@@ -510,57 +588,82 @@ mod win {
                 c
             };
 
-            let title = ctrl(
+            let brand = ctrl(
                 w!("STATIC"),
-                w!("Install PS Browser"),
+                w!("PS Browser"),
                 WINDOW_STYLE(0),
-                24,
+                80,
                 22,
-                450,
-                30,
+                260,
+                26,
                 0,
             );
             SendMessageW(
-                title,
+                brand,
                 WM_SETFONT,
                 Some(WPARAM(title_font.0 as usize)),
                 Some(LPARAM(1)),
             );
-
-            let sub_h = hs(&format!(
-                "Version {}  •  Fast, Private, Opera-Inspired Browser",
-                env!("CARGO_PKG_VERSION")
-            ));
-            ctrl(
+            let step_lbl = ctrl(
                 w!("STATIC"),
-                PCWSTR(sub_h.as_ptr()),
+                w!("Step 1 of 3  •  Welcome"),
                 WINDOW_STYLE(0),
-                24,
-                56,
-                450,
-                20,
+                80,
+                48,
+                340,
+                18,
                 0,
             );
 
-            ctrl(
+            // Step 1 controls
+            let s1_head = ctrl(
+                w!("STATIC"),
+                w!("Fast. Private. Built for You."),
+                WINDOW_STYLE(0),
+                28,
+                96,
+                490,
+                32,
+                0,
+            );
+            SendMessageW(
+                s1_head,
+                WM_SETFONT,
+                Some(WPARAM(title_font.0 as usize)),
+                Some(LPARAM(1)),
+            );
+            let s1_desc = ctrl(
+                w!("STATIC"),
+                w!(
+                    "PS Browser combines a Bento workspace UI, Privacy Shield (ad & cookie blocking), built-in Bitwarden + Windows Hello passwords, and Post-Quantum ML-KEM-768 vault encryption.\n\nNo telemetry, no accounts, and full control over where it installs."
+                ),
+                WINDOW_STYLE(0),
+                28,
+                140,
+                490,
+                120,
+                0,
+            );
+
+            // Step 2 controls
+            let s2_lbl = ctrl(
                 w!("STATIC"),
                 w!("Install Location:"),
                 WINDOW_STYLE(0),
-                24,
-                92,
+                28,
+                96,
                 200,
                 20,
                 0,
             );
-
             let def_dir_h = hs(&default_install_dir().to_string_lossy());
             let path_edit = ctrl(
                 w!("EDIT"),
                 PCWSTR(def_dir_h.as_ptr()),
                 WINDOW_STYLE(ES_AUTOHSCROLL as u32 | WS_BORDER.0 | WS_TABSTOP.0),
-                24,
-                116,
-                364,
+                28,
+                120,
+                396,
                 28,
                 ID_PATH,
             );
@@ -568,61 +671,75 @@ mod win {
                 w!("BUTTON"),
                 w!("Browse..."),
                 WINDOW_STYLE(BS_PUSHBUTTON as u32 | WS_TABSTOP.0),
-                396,
-                116,
-                84,
+                432,
+                120,
+                88,
                 28,
                 ID_BROWSE,
             );
-
             let chk = |text: PCWSTR, y: i32, id: isize| {
                 let b = ctrl(
                     w!("BUTTON"),
                     text,
                     WINDOW_STYLE(BS_AUTOCHECKBOX as u32 | WS_TABSTOP.0),
-                    24,
+                    28,
                     y,
-                    440,
+                    460,
                     22,
                     id,
                 );
                 SendMessageW(b, BM_SETCHECK, Some(WPARAM(1)), Some(LPARAM(0)));
                 b
             };
-
-            let chk_desktop = chk(w!("Create Desktop shortcut"), 160, ID_CHK_DESKTOP);
-            let chk_start = chk(w!("Create Start Menu shortcut"), 186, ID_CHK_START);
+            let chk_desktop = chk(w!("Create Desktop shortcut"), 168, ID_CHK_DESKTOP);
+            let chk_start = chk(w!("Create Start Menu shortcut"), 196, ID_CHK_START);
             let chk_reg = chk(
                 w!("Register as Windows browser & file handler"),
-                212,
+                224,
                 ID_CHK_REG,
             );
             let chk_launch = chk(
                 w!("Launch PS Browser after installation"),
-                238,
+                252,
                 ID_CHK_LAUNCH,
             );
 
+            // Step 3 controls
+            let s3_head = ctrl(
+                w!("STATIC"),
+                w!("Installing PS Browser..."),
+                WINDOW_STYLE(0),
+                28,
+                96,
+                490,
+                30,
+                0,
+            );
+            SendMessageW(
+                s3_head,
+                WM_SETFONT,
+                Some(WPARAM(title_font.0 as usize)),
+                Some(LPARAM(1)),
+            );
             let status = ctrl(
                 w!("STATIC"),
-                w!("Ready to install."),
+                w!("Preparing..."),
                 WINDOW_STYLE(0),
-                24,
-                274,
-                456,
-                18,
+                28,
+                140,
+                490,
+                20,
                 ID_STATUS,
             );
-
             let progress = CreateWindowExW(
                 WINDOW_EX_STYLE::default(),
                 PROGRESS_CLASSW,
                 w!(""),
                 WS_CHILD | WS_VISIBLE,
-                24,
-                296,
-                456,
-                12,
+                28,
+                166,
+                492,
+                14,
                 Some(hwnd),
                 Some(HMENU(ID_PROGRESS as _)),
                 Some(instance),
@@ -630,53 +747,81 @@ mod win {
             )
             .unwrap();
             SendMessageW(progress, PBM_SETRANGE32, Some(WPARAM(0)), Some(LPARAM(100)));
-
-            let install_btn = ctrl(
-                w!("BUTTON"),
-                w!("Install"),
-                WINDOW_STYLE(BS_DEFPUSHBUTTON as u32 | WS_TABSTOP.0),
-                288,
-                326,
-                96,
-                32,
-                ID_INSTALL,
+            let s3_feat = ctrl(
+                w!("STATIC"),
+                w!(
+                    "•  Privacy Shield: Blocks third-party trackers & auto-rejects cookie banners\n•  Post-Quantum Security: ML-KEM-768 + X25519 hybrid vault protection\n•  Bento Start Page: Workspaces, Quick Notes, Bookmarks & Reader Mode"
+                ),
+                WINDOW_STYLE(0),
+                28,
+                202,
+                492,
+                84,
+                0,
             );
-            let cancel_btn = ctrl(
+
+            // Footer buttons
+            let primary_btn = ctrl(
+                w!("BUTTON"),
+                w!("Accept & Install"),
+                WINDOW_STYLE(BS_DEFPUSHBUTTON as u32 | WS_TABSTOP.0),
+                28,
+                332,
+                148,
+                34,
+                ID_PRIMARY,
+            );
+            let secondary_btn = ctrl(
+                w!("BUTTON"),
+                w!("Options"),
+                WINDOW_STYLE(BS_PUSHBUTTON as u32 | WS_TABSTOP.0),
+                186,
+                332,
+                100,
+                34,
+                ID_SECONDARY,
+            );
+            let tertiary_btn = ctrl(
                 w!("BUTTON"),
                 w!("Cancel"),
                 WINDOW_STYLE(BS_PUSHBUTTON as u32 | WS_TABSTOP.0),
-                392,
-                326,
-                88,
-                32,
-                ID_CANCEL,
+                428,
+                332,
+                92,
+                34,
+                ID_TERTIARY,
             );
-
-            let _ = MUTED_COLOR;
 
             UI.with(|u| {
                 *u.borrow_mut() = Some(Ui {
                     hwnd,
+                    icon,
+                    step: 1,
+                    step_lbl,
+                    s1_head,
+                    s1_desc,
+                    s2_lbl,
                     path_edit,
                     browse_btn,
                     chk_desktop,
                     chk_start,
                     chk_reg,
                     chk_launch,
-                    progress,
+                    s3_head,
+                    s3_feat,
                     status,
-                    install_btn,
-                    cancel_btn,
+                    progress,
+                    primary_btn,
+                    secondary_btn,
+                    tertiary_btn,
                     bg_brush,
-                    surface_brush,
+                    pearl_brush,
                     accent_brush,
-                    font,
-                    title_font,
-                    installed_exe: None,
                     installing: false,
                 });
             });
 
+            set_step(1);
             let _ = ShowWindow(hwnd, SW_SHOWNORMAL);
             let _ = UpdateWindow(hwnd);
 

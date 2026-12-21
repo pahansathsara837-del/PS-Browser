@@ -1181,6 +1181,14 @@ $('#bm-list')?.addEventListener('click', (e) => {
   }
 });
 
+let notesTimer = 0;
+$('#sd-notes')?.addEventListener('input', (e) => {
+  const val = e.target.value;
+  state.settings.notes = val;
+  clearTimeout(notesTimer);
+  notesTimer = setTimeout(() => send({ t: 'set', key: 'notes', value: val }), 350);
+});
+
 function updateClock() {
   const clk = $('#sd-clock');
   const grt = $('#sd-greet');
@@ -1208,6 +1216,14 @@ function hostFromUrl(u) {
 function renderSpeedDial() {
   const eng = $('#sd-engine');
   if (eng) eng.textContent = state.settings.engine || 'google';
+  const st = state.stats || {};
+  if ($('#st-blocked')) $('#st-blocked').textContent = st.blocked || 0;
+  if ($('#st-cleaned')) $('#st-cleaned').textContent = st.cleaned || 0;
+  if ($('#st-https')) $('#st-https').textContent = st.https || 0;
+  const notesEl = $('#sd-notes');
+  if (notesEl && document.activeElement !== notesEl) {
+    notesEl.value = state.settings.notes || '';
+  }
   const grid = $('#sd-grid');
   if (!grid) return;
   const list = (state.settings.shortcuts || []).slice(0, 6);

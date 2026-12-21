@@ -87,6 +87,10 @@ pub struct Settings {
     pub permissions: HashMap<String, HashMap<String, String>>,
     pub shortcuts: Vec<Shortcut>,
     pub bookmarks: Vec<Bookmark>,
+    pub notes: String,
+    pub total_blocked: u64,
+    pub total_cleaned: u64,
+    pub total_https: u64,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
@@ -132,6 +136,10 @@ impl Default for Settings {
             permissions: HashMap::new(),
             shortcuts: default_shortcuts(),
             bookmarks: Vec::new(),
+            notes: String::new(),
+            total_blocked: 0,
+            total_cleaned: 0,
+            total_https: 0,
         }
     }
 }

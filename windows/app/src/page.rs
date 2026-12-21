@@ -528,6 +528,7 @@ fn configure(
                     log!("cleaned tracking parameters");
                     args.SetCancel(true)?;
                     app::run(move |app| {
+                        app.settings.total_cleaned = app.settings.total_cleaned.saturating_add(1);
                         load(app, id, &clean);
                         if app.active == Some(id) {
                             ui::toast(app, "Removed tracking parameters");
@@ -538,7 +539,10 @@ fn configure(
                 if let Some(https) = upgrade {
                     args.SetCancel(true)?;
                     n.borrow_mut().upgraded = Some((https.clone(), uri));
-                    app::run(move |app| load(app, id, &https));
+                    app::run(move |app| {
+                        app.settings.total_https = app.settings.total_https.saturating_add(1);
+                        load(app, id, &https);
+                    });
                     return Ok(());
                 }
                 {
@@ -1046,6 +1050,9 @@ fn filter(
     if block {
         web::block(env, args);
         net.borrow_mut().blocked += 1;
+        app::run(|app| {
+            app.settings.total_blocked = app.settings.total_blocked.saturating_add(1);
+        });
         app::touch();
         return Ok(());
     }

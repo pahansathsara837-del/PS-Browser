@@ -59,7 +59,7 @@ impl Insets {
             }
         } else if layout == "horizontal" {
             Insets {
-                l: 8.0,
+                l: 48.0,
                 t: 84.0,
                 r: 8.0,
                 b: 8.0,

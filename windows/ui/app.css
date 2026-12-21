@@ -79,9 +79,9 @@ kbd { font: 11px var(--mono); color: var(--faint); padding: 1px 5px; border: 1px
   grid-template-areas: "nav caps" "omni slot" "tabs slot" "foot slot";
 }
 #app.horizontal {
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: 48px auto 1fr;
   grid-template-rows: var(--bar) 44px 1fr;
-  grid-template-areas: "tabs tabs caps" "nav omni foot" "slot slot slot";
+  grid-template-areas: "tabs tabs caps" "foot nav omni" "foot slot slot";
 }
 #app.compact {
   grid-template-columns: auto 1fr auto;
@@ -94,13 +94,15 @@ kbd { font: 11px var(--mono); color: var(--faint); padding: 1px 5px; border: 1px
 #tabs-area { grid-area: tabs; view-transition-name: tabs; min-height: 0; min-width: 0; }
 #foot { grid-area: foot; view-transition-name: foot; display: flex; align-items: center; gap: 2px; padding: 6px 8px 10px 10px; }
 #caps { grid-area: caps; view-transition-name: caps; display: flex; align-items: stretch; justify-content: flex-end; position: relative; min-width: 0; }
-#slot { grid-area: slot; view-transition-name: slot; position: relative; margin: 0 var(--gap) var(--gap) 0; border-radius: var(--r-panel); background: var(--surface); outline: 1px solid var(--hairline); overflow: hidden; }
-#app.horizontal #slot, #app.compact #slot { margin-left: var(--gap); }
+#slot { grid-area: slot; view-transition-name: slot; position: relative; margin: 0 var(--gap) var(--gap) 0; border-radius: 14px; background: var(--surface); outline: 1px solid var(--hairline); overflow: hidden; }
+#app.compact #slot { margin-left: var(--gap); }
 
 #app.compact #tabs-area, #app.compact #foot { display: none; }
-#app.horizontal #nav { padding: 0 4px 0 8px; }
+#app.horizontal #nav { padding: 0 4px 0 6px; }
 #app.horizontal #nav .brand, #app.horizontal #fold { display: none; }
-#app.horizontal #foot { padding: 0 8px; }
+#app.horizontal #foot { flex-direction: column; padding: 6px 0 10px; gap: 6px; align-items: center; }
+#app.horizontal #foot .grow { display: none; }
+#app.horizontal #omni { margin: 5px 10px 5px 4px; width: auto; max-width: 760px; }
 #app.horizontal #caps .title { display: none; }
 #app.compact #fold svg { transform: scaleX(-1); }
 #app.compact #caps .title { display: none; }
@@ -238,6 +240,16 @@ kbd { font: 11px var(--mono); color: var(--faint); padding: 1px 5px; border: 1px
 .sd-modal input { height: 34px; padding: 0 10px; border: 0; border-radius: 8px; background: var(--bg); outline: 1px solid var(--hairline); color: var(--text); font: inherit; user-select: text; }
 .sd-modal input:focus { outline-color: var(--accent); }
 .sd-modal-acts { display: flex; align-items: center; gap: 8px; }
+.bento-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: min(560px, 92vw); }
+.bento-card { padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--surface) 84%, transparent); backdrop-filter: blur(16px); outline: 1px solid var(--hairline); display: flex; flex-direction: column; gap: 8px; }
+.bento-head { display: flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+.bento-head svg { width: 14px; height: 14px; color: var(--accent); }
+.pqc-tag { margin-left: auto; font: 600 9.5px var(--mono); color: var(--accent2); background: color-mix(in srgb, var(--accent2) 15%, transparent); padding: 2px 7px; border-radius: 8px; }
+.bento-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; }
+.bento-stats b { display: block; font: 600 16px var(--mono); color: var(--text); }
+.bento-stats span { font-size: 10.5px; color: var(--faint); }
+#sd-notes { width: 100%; border: 0; outline: 0; resize: none; background: transparent; color: var(--text); font: 12px/1.45 var(--font); user-select: text; }
+#sd-notes::placeholder { color: var(--faint); }
 .psb-mark { position: relative; width: 84px; height: 84px; }
 .psb-mark .halo { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, var(--accent), var(--accent2), transparent 70%, var(--accent)); -webkit-mask: radial-gradient(circle, transparent 32px, #000 34px, #000 40px, transparent 42px); mask: radial-gradient(circle, transparent 32px, #000 34px, #000 40px, transparent 42px); filter: drop-shadow(0 0 16px rgba(250, 30, 78, .5)); animation: spin 9s linear infinite; }
 .psb-mark .core { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; border-radius: 50%; background: var(--text); box-shadow: 0 0 18px rgba(250, 30, 78, .8); animation: breathe 3.2s ease-in-out infinite; }

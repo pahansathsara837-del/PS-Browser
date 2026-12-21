@@ -316,6 +316,12 @@ pub fn state(app: &App) -> Value {
             "permissions": s.permissions,
             "shortcuts": s.shortcuts,
             "bookmarks": s.bookmarks,
+            "notes": s.notes,
+        },
+        "stats": {
+            "blocked": s.total_blocked,
+            "cleaned": s.total_cleaned,
+            "https": s.total_https,
         },
         "offer": passwords::offer_json(app),
         "app": {
@@ -489,6 +495,9 @@ fn set(app: &mut App, key: &str, v: &Value) {
                 list.truncate(6);
                 s.shortcuts = list;
             }
+        }
+        "notes" => {
+            s.notes = v.as_str().unwrap_or_default().to_string();
         }
         "offerPasswords" => s.offer_passwords = v.as_bool().unwrap_or(true),
         "saveTo" => s.save_to = if v == "bitwarden" { "bitwarden" } else { "pc" }.into(),

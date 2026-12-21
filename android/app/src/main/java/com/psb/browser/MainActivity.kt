@@ -14,6 +14,7 @@ import android.os.Environment
 import android.provider.MediaStore
 import android.view.KeyEvent
 import android.view.View
+import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.webkit.CookieManager
@@ -146,6 +147,10 @@ class MainActivity : AppCompatActivity() {
             displayZoomControls = false
             useWideViewPort = true
             loadWithOverviewMode = true
+            allowFileAccess = false
+            allowContentAccess = false
+            safeBrowsingEnabled = true
+            mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
             if (isPrivate) {
                 cacheMode = android.webkit.WebSettings.LOAD_NO_CACHE
             }
@@ -288,6 +293,11 @@ class MainActivity : AppCompatActivity() {
     private fun selectTab(id: Int) {
         val tab = tabs.firstOrNull { it.id == id } ?: return
         activeId = id
+        if (tab.isPrivate) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        }
         webContainer.removeAllViews()
         webContainer.addView(tab.webView)
         updateTopBar()
