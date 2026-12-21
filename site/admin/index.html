@@ -37,11 +37,15 @@
     <main class="main">
       <header class="topbar">
         <div>
-          <h1 id="page-title">Overview</h1>
-          <p class="subtitle">Manage daily live UI updates, shield rules, announcements &amp; cloud sync</p>
+          <div class="crumb">Edge Config &nbsp;/&nbsp; Production</div>
+          <div class="title-row">
+            <h1 id="page-title">PS Browser Cloud Control Panel</h1>
+            <span class="live-tag">v2.4 Live</span>
+          </div>
         </div>
         <div class="topbar-actions">
-          <button id="btn-refresh" class="btn-ghost">Refresh Live Data</button>
+          <input class="top-search" type="search" placeholder="Search settings, configs, rules..." />
+          <button id="btn-refresh" class="btn-ghost">Refresh</button>
           <span id="toast" class="toast hidden"></span>
         </div>
       </header>
@@ -50,47 +54,44 @@
       <section class="tab-panel active" id="tab-overview">
         <div class="kpi-grid">
           <div class="card kpi">
-            <div class="kpi-label">Active Installs</div>
-            <div class="kpi-val" id="kpi-installs">—</div>
+            <div class="kpi-top"><span class="kpi-label">Active Installs</span><span class="kpi-pill green">+12.4%</span></div>
+            <div class="kpi-bot">
+              <div class="kpi-val" id="kpi-installs">—</div>
+              <svg class="spark" viewBox="0 0 80 28"><polyline fill="none" stroke="url(#g1)" stroke-width="2" points="2,24 18,18 32,20 48,10 62,13 78,4"/><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#fa1e4e"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs></svg>
+            </div>
             <div class="kpi-sub" id="kpi-platforms">Connect Worker for live count</div>
           </div>
           <div class="card kpi">
-            <div class="kpi-label">Rules Version</div>
+            <div class="kpi-top"><span class="kpi-label">Rules Version</span><span class="kpi-pill violet">Auto-Sync Active</span></div>
             <div class="kpi-val" id="kpi-rules-ver">—</div>
             <div class="kpi-sub">jsDelivr Global Edge</div>
           </div>
           <div class="card kpi">
-            <div class="kpi-label">Synced Vaults</div>
+            <div class="kpi-top"><span class="kpi-label">Synced Vaults</span><span class="kpi-pill">99.98% uptime</span></div>
             <div class="kpi-val" id="kpi-vaults">—</div>
             <div class="kpi-sub" id="kpi-users">0 accounts</div>
           </div>
           <div class="card kpi">
-            <div class="kpi-label">Trackers Blocked (14d)</div>
-            <div class="kpi-val" id="kpi-blocked">—</div>
+            <div class="kpi-top"><span class="kpi-label">Trackers Blocked (14d)</span></div>
+            <div class="kpi-bot">
+              <div class="kpi-val" id="kpi-blocked">—</div>
+              <svg class="bars" viewBox="0 0 70 28"><rect x="2" y="16" width="5" height="12" rx="1.5" fill="#fa1e4e"/><rect x="11" y="10" width="5" height="18" rx="1.5" fill="#fa1e4e"/><rect x="20" y="14" width="5" height="14" rx="1.5" fill="#8b5cf6"/><rect x="29" y="6" width="5" height="22" rx="1.5" fill="#fa1e4e"/><rect x="38" y="12" width="5" height="16" rx="1.5" fill="#8b5cf6"/><rect x="47" y="4" width="5" height="24" rx="1.5" fill="#fa1e4e"/><rect x="56" y="8" width="5" height="20" rx="1.5" fill="#8b5cf6"/></svg>
+            </div>
             <div class="kpi-sub">Opt-in telemetry</div>
           </div>
         </div>
 
         <div class="card">
-          <h3>Active Remote Manifests (jsDelivr CDN)</h3>
-          <div class="manifest-list">
-            <div class="manifest-row">
-              <span><code>remote/ui-config.json</code></span>
-              <span id="ov-ui-ver" class="badge">v1.0.0</span>
-            </div>
-            <div class="manifest-row">
-              <span><code>remote/announcements.json</code></span>
-              <span id="ov-ann-count" class="badge">1 active</span>
-            </div>
-            <div class="manifest-row">
-              <span><code>remote/shortcuts.json</code></span>
-              <span id="ov-sd-count" class="badge">6 shortcuts</span>
-            </div>
-            <div class="manifest-row">
-              <span><code>remote/shield-rules.json</code></span>
-              <span id="ov-shield-count" class="badge">16 domains</span>
-            </div>
-          </div>
+          <h3>Live Announcements &amp; Rollouts (jsDelivr CDN)</h3>
+          <table class="rollout-table">
+            <thead><tr><th>Manifest</th><th>Channel</th><th>Version</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td><code>remote/ui-config.json</code></td><td>Stable</td><td id="ov-ui-ver">v1.0.0</td><td><span class="status-ok">Published</span></td></tr>
+              <tr><td><code>remote/announcements.json</code></td><td>All Users</td><td id="ov-ann-count">1 active</td><td><span class="status-ok">Published</span></td></tr>
+              <tr><td><code>remote/shortcuts.json</code></td><td>Default</td><td id="ov-sd-count">6 shortcuts</td><td><span class="status-ok">Published</span></td></tr>
+              <tr><td><code>remote/shield-rules.json</code></td><td>Edge CDN</td><td id="ov-shield-count">16 domains</td><td><span class="status-ok">Published</span></td></tr>
+            </tbody>
+          </table>
         </div>
       </section>
 

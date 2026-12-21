@@ -142,7 +142,7 @@
       <div class="bento-main">
         <div id="sd-grid" class="sd-grid"></div>
         <div class="bento-card shield-card">
-          <div class="bento-head"><svg><use href="#i-shield"/></svg><span>Privacy Shield</span><span class="pqc-tag">ML-KEM-768</span></div>
+          <div class="bento-head"><span>Privacy Shield</span></div>
           <div class="gauge-wrap">
             <svg class="gauge" viewBox="0 0 120 120">
               <defs><linearGradient id="g-ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fa1e4e"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs>
@@ -151,11 +151,15 @@
             </svg>
             <div class="gauge-val"><b id="st-blocked">0</b><span>Trackers Blocked</span></div>
           </div>
-          <div class="shield-sub"><span class="dot-on"></span><span>Shield Active</span><span>·</span><b id="st-cleaned">0</b><span>cleaned</span><span>·</span><b id="st-https">0</b><span>HTTPS</span></div>
+          <div class="shield-sub"><span class="dot-on"></span><span>Shield: Active</span><span class="grow"></span><span>+<b id="st-cleaned">0</b> today</span><b id="st-https" hidden>0</b></div>
         </div>
         <div class="bento-card notes-card">
-          <div class="bento-head"><svg><use href="#i-edit"/></svg><span>Quick Notes</span></div>
-          <textarea id="sd-notes" rows="5" placeholder="Jot down tasks or quick notes..."></textarea>
+          <div class="bento-head"><span>Quick Notes</span></div>
+          <ul id="sd-checklist" class="sd-checklist"></ul>
+          <div class="notes-foot">
+            <button type="button" class="btn-note" id="sd-new-note">New note</button>
+          </div>
+          <textarea id="sd-notes" hidden></textarea>
         </div>
       </div>
       <form id="sd-modal" class="sd-modal" hidden>
@@ -321,16 +325,10 @@
   </section>
 
   <section id="cloud" class="overlay" hidden>
-    <div class="panel">
+    <div class="panel cloud-drawer">
       <header><h2>PS Cloud &amp; Live Updates</h2><button class="ib" data-close title="Close (Esc)"><svg><use href="#i-x"/></svg></button></header>
       <div class="panel-body">
-        <h3>Live Remote Config (jsDelivr CDN)</h3>
-        <div class="cloud-card">
-          <div class="cloud-meta" id="remote-meta">UI Config: checking... • Shield Rules: —</div>
-          <button class="btn accent" id="check-remote-btn"><svg><use href="#i-sync"/></svg>Check for Live UI Update</button>
-        </div>
-
-        <h3>Cloudflare Edge Sync (E2EE)</h3>
+        <div class="cloud-section-label">User Account Sync</div>
         <div class="cloud-card" id="cloud-auth-box">
           <input class="field" id="cloud-worker" placeholder="Worker URL (https://psb-cloud-worker....workers.dev)" spellcheck="false">
           <input class="field" id="cloud-email" type="email" placeholder="Account email" spellcheck="false">
@@ -341,13 +339,32 @@
           </div>
           <div class="cloud-status" id="cloud-status">Not signed in</div>
         </div>
-        <div class="cloud-card" id="cloud-sync-box" hidden>
-          <div class="cloud-meta" id="cloud-user-meta">Signed in</div>
+        <div class="cloud-card cloud-user-card" id="cloud-sync-box" hidden>
+          <div class="cloud-user-row">
+            <span class="cloud-avatar">PS</span>
+            <div class="cloud-user-info">
+              <strong id="cloud-user-name">PS Account</strong>
+              <div class="cloud-meta" id="cloud-user-meta">Synced to Cloudflare Edge</div>
+            </div>
+          </div>
           <div class="cloud-acts">
-            <button class="btn accent" id="cloud-push">Upload Encrypted Vault</button>
-            <button class="btn" id="cloud-pull">Restore from Cloud</button>
+            <button class="btn accent" id="cloud-push">Sync Now</button>
+            <button class="btn" id="cloud-pull">Restore</button>
             <button class="btn" id="cloud-logout">Sign out</button>
           </div>
+        </div>
+
+        <div class="cloud-toggles">
+          <div class="cloud-toggle-row"><span><svg><use href="#i-star"/></svg>Sync Bookmarks</span><button type="button" class="toggle on" data-sync-pref="bookmarks"></button></div>
+          <div class="cloud-toggle-row"><span><svg><use href="#i-edit"/></svg>Quick Notes</span><button type="button" class="toggle on" data-sync-pref="notes"></button></div>
+          <div class="cloud-toggle-row"><span><svg><use href="#i-layout"/></svg>Workspaces</span><button type="button" class="toggle on" data-sync-pref="workspaces"></button></div>
+          <div class="cloud-toggle-row"><span><svg><use href="#i-globe"/></svg>Speed Dial</span><button type="button" class="toggle on" data-sync-pref="shortcuts"></button></div>
+        </div>
+
+        <div class="cloud-section-label">Live Remote Config (jsDelivr CDN)</div>
+        <div class="cloud-card">
+          <div class="cloud-meta" id="remote-meta">UI Theme Pack: Aurora v3 • Rules: Latest • Announcement Banner: Active</div>
+          <button class="btn-grad" id="check-remote-btn">Check for Live UI Update</button>
         </div>
       </div>
     </div>

@@ -1363,6 +1363,66 @@ addEventListener('resize', () => requestAnimationFrame(reportLayout));
 applyMode();
 render();
 
+// --- Interactive Quick Notes Checklist ---
+const DEFAULT_NOTES = [
+  { text: 'Review UI tokens', done: true },
+  { text: 'Deploy v2.4 build', done: false },
+  { text: 'Update design system', done: false },
+];
+
+function getChecklist() {
+  try {
+    const raw = localStorage.getItem('psb_notes_list');
+    return raw ? JSON.parse(raw) : DEFAULT_NOTES;
+  } catch {
+    return DEFAULT_NOTES;
+  }
+}
+
+function renderChecklist() {
+  const ul = $('#sd-checklist');
+  if (!ul) return;
+  const list = getChecklist();
+  ul.innerHTML = list
+    .map(
+      (n, i) =>
+        `<li class="${n.done ? 'done' : ''}" data-note-i="${i}"><span class="sd-chk">${n.done ? '✓' : ''}</span><span>${esc(n.text)}</span></li>`
+    )
+    .join('');
+}
+
+$('#sd-checklist')?.addEventListener('click', (e) => {
+  const li = e.target.closest('[data-note-i]');
+  if (!li) return;
+  const list = getChecklist();
+  const idx = Number(li.dataset.noteI);
+  if (list[idx]) list[idx].done = !list[idx].done;
+  localStorage.setItem('psb_notes_list', JSON.stringify(list));
+  renderChecklist();
+});
+
+$('#sd-new-note')?.addEventListener('click', () => {
+  const text = prompt('New quick note:');
+  if (!text || !text.trim()) return;
+  const list = getChecklist();
+  list.push({ text: text.trim(), done: false });
+  localStorage.setItem('psb_notes_list', JSON.stringify(list));
+  renderChecklist();
+});
+
+renderChecklist();
+
+$$('[data-sync-pref]').forEach((btn) => {
+  const k = `psb_sync_${btn.dataset.syncPref}`;
+  const on = localStorage.getItem(k) !== '0';
+  btn.classList.toggle('on', on);
+  btn.addEventListener('click', () => {
+    const next = !btn.classList.contains('on');
+    btn.classList.toggle('on', next);
+    localStorage.setItem(k, next ? '1' : '0');
+  });
+});
+
 // --- Remote Live UI (jsDelivr CDN) & Cloudflare Edge E2EE Sync ---
 const REMOTE_CDN = 'https://cdn.jsdelivr.net/gh/pahansathsara837-del/PS-Browser@main/remote';
 let remoteInfo = { uiVer: 'local', shieldVer: 'local' };
