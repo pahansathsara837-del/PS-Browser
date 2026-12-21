@@ -3,7 +3,8 @@ import WebKit
 
 struct ContentView: View {
     @State private var urlInput = ""
-    @State private var currentURL = URL(string: "https://ps-browser-admin.pages.dev/ios/")!
+    @State private var currentURL: URL? = nil
+    @State private var homeTrigger = 0
     @State private var isPrivate = false
     @State private var shieldEnabled = true
     @State private var webViewRef: WKWebView?
@@ -13,6 +14,9 @@ struct ContentView: View {
             Color(red: 0.035, green: 0.035, blue: 0.059).ignoresSafeArea()
             VStack(spacing: 0) {
                 HStack(spacing: 8) {
+                    Button(action: { currentURL = nil; homeTrigger += 1 }) {
+                        Image(systemName: "house.fill")
+                    }
                     Button(action: { webViewRef?.goBack() }) {
                         Image(systemName: "chevron.left")
                     }
@@ -41,6 +45,7 @@ struct ContentView: View {
 
                 WebView(
                     url: $currentURL,
+                    homeTrigger: homeTrigger,
                     isPrivate: isPrivate,
                     shieldEnabled: shieldEnabled,
                     onCreated: { wv in webViewRef = wv }

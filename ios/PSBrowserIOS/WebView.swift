@@ -2,10 +2,15 @@ import SwiftUI
 import WebKit
 
 struct WebView: UIViewRepresentable {
-    @Binding var url: URL
+    @Binding var url: URL?
+    let homeTrigger: Int
     let isPrivate: Bool
     let shieldEnabled: Bool
     let onCreated: (WKWebView) -> Void
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator()
+    }
 
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
@@ -18,14 +23,26 @@ struct WebView: UIViewRepresentable {
         if shieldEnabled {
             PrivacyBlocker.apply(to: wv.configuration.userContentController)
         }
-        wv.load(URLRequest(url: url))
+        wv.loadHTMLString(StartPage.html, baseURL: nil)
         DispatchQueue.main.async { onCreated(wv) }
         return wv
     }
 
     func updateUIView(_ uiView: WKWebView, context: Context) {
-        if uiView.url != url {
-            uiView.load(URLRequest(url: url))
+        if let target = url {
+            if context.coordinator.lastLoadedURL != target {
+                context.coordinator.lastLoadedURL = target
+                uiView.load(URLRequest(url: target))
+            }
+        } else if context.coordinator.lastHomeTrigger != homeTrigger {
+            context.coordinator.lastHomeTrigger = homeTrigger
+            context.coordinator.lastLoadedURL = nil
+            uiView.loadHTMLString(StartPage.html, baseURL: nil)
         }
+    }
+
+    class Coordinator {
+        var lastLoadedURL: URL?
+        var lastHomeTrigger = 0
     }
 }

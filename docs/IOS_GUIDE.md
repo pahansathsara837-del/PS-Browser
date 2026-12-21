@@ -1,18 +1,14 @@
-# PS Browser for iPhone (100% Free Options)
+# PS Browser for iPhone (Native `.ipa` — 100% Free Sideload)
 
-## Option 1: Instant iPhone Web App (PWA) — Zero Mac Needed
-1. Open Safari on your iPhone and go to:
-   `https://ps-browser-admin.pages.dev/ios/`
-2. Tap **Share** -> **Add to Home Screen**.
-3. Launch **PS Browser** from your Home Screen with full-screen Aurora UI, Speed Dial, Quick Notes, and jsDelivr live theme sync.
+## 1. Build `PSBrowser-iOS.ipa` on GitHub Actions (Free)
+1. Open your GitHub repository -> **Actions** -> **Build iOS IPA**.
+2. Click **Run workflow** (or push any change under `ios/`).
+3. Wait ~3 minutes for `macos-latest` to finish, then download **PSBrowser-iOS-ipa** (`PSBrowser-iOS.ipa`) from the workflow run Artifacts.
 
-## Option 2: Native Swift iPhone App (`.ipa`) — Free Sideload via SideStore / AltStore
-The native SwiftUI + `WKWebView` + `WKContentRuleListStore` project is in `ios/`:
-1. Build an unsigned `.ipa` on any Mac or GitHub Actions `macos-latest` runner using XcodeGen:
-   ```bash
-   cd ios
-   brew install xcodegen
-   xcodegen generate
-   xcodebuild -project PSBrowserIOS.xcodeproj -scheme PSBrowserIOS -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO build
-   ```
-2. Package `Payload/PSBrowserIOS.app` into `PSBrowser.ipa` and install it free on your iPhone using **SideStore** or **AltStore** (no \$99 Apple Developer account required).
+## 2. Install `.ipa` on iPhone for Free (No $99 Apple Developer Account Needed)
+Use **SideStore** (recommended, refreshes over Wi-Fi) or **AltStore**:
+1. Install **SideStore** (`https://sidestore.io`) or **AltServer** (`https://altstore.io`) on your Windows PC and connect your iPhone once via USB to install SideStore/AltStore onto the iPhone using your free Apple ID.
+2. On your iPhone, download `PSBrowser-iOS.ipa` from GitHub Actions Artifacts into the **Files** app.
+3. Open **SideStore** (or **AltStore**) -> **My Apps** -> **+** -> select `PSBrowser-iOS.ipa`.
+4. Trust your Apple ID in **iPhone Settings -> General -> VPN & Device Management**, then launch **PS Browser**!
+5. *(SideStore refreshes apps automatically over Wi-Fi before the 7-day free signing window expires.)*
