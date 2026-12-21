@@ -50,26 +50,27 @@ impl Insets {
     /// Mirrors the grid in `ui/app.css` so the first frame is right before the
     /// UI has reported anything.
     pub fn for_mode(layout: &str, folded: bool) -> Insets {
+        // rail 64 + gap; top bar 60; tab strip 40 (horizontal) or tab panel 236 (vertical).
         if folded {
             Insets {
-                l: 8.0,
-                t: 40.0,
-                r: 8.0,
-                b: 8.0,
+                l: 64.0,
+                t: 60.0,
+                r: 10.0,
+                b: 10.0,
             }
         } else if layout == "horizontal" {
             Insets {
                 l: 64.0,
-                t: 58.0,
+                t: 100.0,
                 r: 10.0,
                 b: 10.0,
             }
         } else {
             Insets {
-                l: 256.0,
-                t: 40.0,
-                r: 8.0,
-                b: 8.0,
+                l: 300.0,
+                t: 60.0,
+                r: 10.0,
+                b: 10.0,
             }
         }
     }
@@ -455,7 +456,7 @@ impl App {
         let radius = if self.fullscreen.is_some() {
             0
         } else {
-            (10.0 * self.scale()).round() as i32
+            (14.0 * self.scale()).round() as i32
         };
         window::place_pages(self.pages, page, radius);
         let size = RECT {

@@ -2,14 +2,13 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' psb: data: https:; connect-src https:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' psb: data:; connect-src https:">
 <title>PS Browser</title>
 <link rel="stylesheet" href="app.css">
-<link rel="stylesheet" href="aurora-redesign.css">
 <script>window.__PSB__ = /*STATE*/null;</script>
 </head>
 <body>
-<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
   <symbol id="i-fwd" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
   <symbol id="i-reload" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></symbol>
@@ -51,6 +50,14 @@
   <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 6v12M15.5 6v12"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 6l10 6-10 6z"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M4.5 5.5A2.5 2.5 0 0 1 7 3h12.5v16.5H7a2.5 2.5 0 0 0-2.5 2.5z"/><path d="M4.5 19.5V5.5"/></symbol>
+  <linearGradient id="psb-grad" x1="12" y1="16" x2="116" y2="112" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ff3d5f"/><stop offset=".5" stop-color="#e8329f"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient>
+  <symbol id="i-logo" viewBox="0 0 128 128"><circle cx="64" cy="64" r="45" fill="none" stroke="url(#psb-grad)" stroke-width="22"/><circle cx="64" cy="64" r="20" fill="none" stroke="url(#psb-grad)" stroke-width="3.5" opacity=".5"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M7 4.5h10a1 1 0 0 1 1 1V20l-6-3.8L6 20V5.5a1 1 0 0 1 1-1z"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 10.5a4 4 0 0 1-.5 8z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2 8.8-9.2"/></symbol>
+  <symbol id="i-lock-sm" viewBox="0 0 24 24"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2.2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="18.5" r="1"/></symbol>
 </svg>
 
 <div id="app" class="horizontal booting">
@@ -59,23 +66,51 @@
   <div class="edge" data-edge="tl"></div><div class="edge" data-edge="tr"></div>
   <div class="edge" data-edge="bl"></div><div class="edge" data-edge="br"></div>
 
-  <div id="nav" class="drag">
-    <div class="ps-logo" title="PS Browser">PS</div>
-    <div id="workspaces"></div>
-    <button class="ib" id="back" title="Back (Alt+Left)"><svg><use href="#i-back"/></svg></button>
-    <button class="ib" id="fwd" title="Forward (Alt+Right)"><svg><use href="#i-fwd"/></svg></button>
-    <button class="ib" id="reload" title="Reload (Ctrl+R)"><svg><use href="#i-reload"/></svg></button>
-    <button class="ib" id="fold" title="Hide sidebar (Ctrl+B)"><svg><use href="#i-sidebar"/></svg></button>
-  </div>
+  <header id="top" class="drag">
+    <div id="nav" class="drag">
+      <div class="ps-logo" title="PS Browser"><svg><use href="#i-logo"/></svg><b>PS</b></div>
+      <div id="workspaces"></div>
+      <div class="navbtns">
+        <button class="ib" id="back" title="Back (Alt+Left)"><svg><use href="#i-back"/></svg></button>
+        <button class="ib" id="fwd" title="Forward (Alt+Right)"><svg><use href="#i-fwd"/></svg></button>
+        <button class="ib" id="reload" title="Reload (Ctrl+R)"><svg><use href="#i-reload"/></svg></button>
+      </div>
+    </div>
 
-  <div id="omni" tabindex="0" title="Search or enter URL (Ctrl+L)">
-    <button id="shield" title="Shield"><svg><use href="#i-shield"/></svg><span class="count"></span></button>
-    <div class="addr"><span class="lead"></span><span class="site"></span><span class="rest"></span><span class="ph">Search or enter URL...</span></div>
-    <button class="ib omni-act" id="qr-btn" title="QR code for this page" hidden><svg><use href="#i-copy"/></svg></button>
-    <button class="ib omni-act" id="reader-btn" title="Reader mode (F9)" hidden><svg><use href="#i-book"/></svg></button>
-    <button class="ib omni-act" id="bm-btn" title="Bookmark this page (Ctrl+D)" hidden><svg><use href="#i-star"/></svg></button>
-    <i class="load"></i>
-  </div>
+    <div id="omni" tabindex="0" title="Search or enter URL (Ctrl+L)">
+      <svg class="secure"><use href="#i-lock-sm"/></svg>
+      <div class="addr"><span class="lead"></span><span class="site"></span><span class="rest"></span><span class="ph">Search or enter URL...</span></div>
+      <button class="ib omni-act" id="reader-btn" title="Reader mode (F9)" hidden><svg><use href="#i-book"/></svg></button>
+      <button class="ib omni-act" id="bm-btn" title="Bookmark this page (Ctrl+D)" hidden><svg><use href="#i-star"/></svg></button>
+      <button id="shield" title="Shield"><svg><use href="#i-shield"/></svg><span class="count"></span></button>
+      <i class="load"></i>
+    </div>
+
+    <div id="chips" aria-label="Bookmarks bar"></div>
+    <button id="live-pill" hidden><i></i><span>New Live UI Update Available</span></button>
+    <button id="update-pill" hidden></button>
+
+    <div id="caps">
+      <button class="cap min" data-win="min" title="Minimize"></button>
+      <button class="cap max" data-win="max" title="Maximize"></button>
+      <button class="cap close" data-win="close" title="Close"></button>
+    </div>
+  </header>
+
+  <nav id="foot" aria-label="Browser tools">
+    <button class="ib" id="bm-open-btn" title="Bookmarks"><svg><use href="#i-bookmark"/></svg></button>
+    <button class="ib" id="pw-btn" title="Passwords (Ctrl+Shift+L)"><svg><use href="#i-key"/></svg></button>
+    <button class="ib" id="rail-shield" title="Privacy Shield"><svg><use href="#i-shield"/></svg></button>
+    <button class="ib" id="dl-btn" title="Downloads (Ctrl+J)"><svg><use href="#i-down"/></svg></button>
+    <button class="ib" id="rail-reader" title="Reader mode (F9)"><svg><use href="#i-book"/></svg></button>
+    <span class="grow"></span>
+    <button class="ib" id="cloud-btn" title="PS Cloud & Live Updates"><svg><use href="#i-cloud"/></svg></button>
+    <button class="ib" id="shot-btn" title="Screenshot (Ctrl+Shift+X)"><svg><use href="#i-camera"/></svg></button>
+    <button class="ib" id="private-btn" title="Private tab (Ctrl+Shift+N)"><svg><use href="#i-mask"/></svg></button>
+    <button class="ib" id="layout-btn" title="Tabs on top or side (Ctrl+Shift+S)"><svg><use href="#i-layout"/></svg></button>
+    <button class="ib" id="fold" title="Hide tabs (Ctrl+B)"><svg><use href="#i-sidebar"/></svg></button>
+    <button class="ib" id="settings-btn" title="Settings (Ctrl+,)"><svg><use href="#i-gear"/></svg></button>
+  </nav>
 
   <div id="tabs-area">
     <div id="pinned"></div>
@@ -83,29 +118,8 @@
     <button id="newtab" title="New tab (Ctrl+T)"><svg><use href="#i-plus"/></svg><span>New tab</span><kbd>Ctrl T</kbd></button>
   </div>
 
-  <div id="foot">
-    <button class="ib" id="settings-btn" title="Settings (Ctrl+,)"><svg><use href="#i-gear"/></svg></button>
-    <button class="ib" id="private-btn" title="Private tab (Ctrl+Shift+N)"><svg><use href="#i-mask"/></svg></button>
-    <button class="ib" id="layout-btn" title="Tabs on top or side (Ctrl+Shift+S)"><svg><use href="#i-layout"/></svg></button>
-    <button class="ib" id="bm-open-btn" title="Bookmarks"><svg><use href="#i-star"/></svg></button>
-    <button class="ib" id="hist-open-btn" title="History (Ctrl+H)"><svg><use href="#i-clock"/></svg></button>
-    <button class="ib" id="pw-btn" title="Passwords (Ctrl+Shift+L)"><svg><use href="#i-key"/></svg></button>
-    <button class="ib" id="dl-btn" title="Downloads (Ctrl+J)"><svg><use href="#i-down"/></svg></button>
-    <button class="ib" id="shot-btn" title="Screenshot (Ctrl+Shift+X)"><svg><use href="#i-camera"/></svg></button>
-    <button class="ib" id="cloud-btn" title="PS Cloud & Live Updates"><svg><use href="#i-sync"/></svg></button>
-    <span class="grow"></span>
-    <button id="update-pill" hidden></button>
-  </div>
-
-  <div id="caps" class="drag">
-    <div class="title drag"></div>
-    <button class="cap" data-win="min" title="Minimize"><svg><use href="#i-min"/></svg></button>
-    <button class="cap" data-win="max" title="Maximize"><svg><use href="#i-max"/></svg></button>
-    <button class="cap close" data-win="close" title="Close"><svg><use href="#i-close"/></svg></button>
-  </div>
-
   <div id="offer" role="status" hidden>
-    <span class="ring"></span>
+    <svg class="ring"><use href="#i-logo"/></svg>
     <span class="offer-text"></span>
     <span class="grow"></span>
     <button class="btn accent" data-offer="save">Save</button>
@@ -114,7 +128,7 @@
   </div>
 
   <div id="perm" role="status" hidden>
-    <span class="ring"></span>
+    <svg class="ring"><use href="#i-logo"/></svg>
     <span class="perm-text"></span>
     <span class="grow"></span>
     <button class="btn accent" data-perm="always">Always allow</button>
@@ -138,9 +152,9 @@
         <div id="sd-greet"></div>
       </div>
       <form id="sd-form" class="sd-search">
-        <input id="sd-input" placeholder="Ask anything or search the web..." spellcheck="false" autocomplete="off">
-        <span id="sd-engine" class="sd-eng">Google</span>
-        <button type="submit" class="sd-go" title="Search"><svg><use href="#i-search"/></svg></button>
+        <input id="sd-input" placeholder="Ask anything or search the web..." spellcheck="false" autocomplete="off" aria-label="Search the web">
+        <span id="sd-engine" class="sd-eng"></span>
+        <button type="submit" class="sd-go" title="Search"><svg><use href="#i-sparkle"/></svg></button>
       </form>
       <div class="bento-main">
         <div id="sd-grid" class="sd-grid"></div>
@@ -148,21 +162,21 @@
           <div class="bento-head"><span>Privacy Shield</span></div>
           <div class="gauge-wrap">
             <svg class="gauge" viewBox="0 0 120 120">
-              <defs><linearGradient id="g-ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fa1e4e"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs>
+              <defs><linearGradient id="g-ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff2d5f"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs>
               <circle class="g-bg" cx="60" cy="60" r="46"/>
               <circle class="g-fg" cx="60" cy="60" r="46" stroke="url(#g-ring)"/>
             </svg>
             <div class="gauge-val"><b id="st-blocked">0</b><span>Trackers Blocked</span></div>
           </div>
-          <div class="shield-sub"><span class="dot-on"></span><span>Shield: Active</span><span class="grow"></span><span>+<b id="st-cleaned">0</b> today</span><b id="st-https" hidden>0</b></div>
+          <div class="shield-sub"><span class="dot-on"></span><span id="st-state">Shield: Active</span><span class="grow"></span><span><b id="st-cleaned">0</b> links cleaned</span><b id="st-https" hidden>0</b></div>
         </div>
         <div class="bento-card notes-card">
           <div class="bento-head"><span>Quick Notes</span></div>
           <ul id="sd-checklist" class="sd-checklist"></ul>
+          <form id="note-form" class="note-form" hidden><input id="note-input" placeholder="Write a note, press Enter" maxlength="140" autocomplete="off" spellcheck="false"></form>
           <div class="notes-foot">
             <button type="button" class="btn-note" id="sd-new-note">New note</button>
           </div>
-          <textarea id="sd-notes" hidden></textarea>
         </div>
       </div>
       <form id="sd-modal" class="sd-modal" hidden>
@@ -199,7 +213,6 @@
   <section id="settings" class="overlay" hidden>
     <div class="panel">
       <header><h2>Settings</h2><button class="ib" data-close title="Close (Esc)"><svg><use href="#i-x"/></svg></button></header>
-      <div class="pw-bar"><label class="pw-search"><svg><use href="#i-search"/></svg><input id="set-search" placeholder="Search settings..." spellcheck="false" autocomplete="off"></label></div>
       <div class="panel-body">
         <h3>General</h3>
         <div class="row col"><label>Search engine</label><div class="seg" data-set="engine">
@@ -208,25 +221,9 @@
         <div class="row"><label>Tabs</label><div class="seg" data-act="layout">
           <button data-v="vertical">Side</button><button data-v="horizontal">Top</button>
         </div></div>
-        <div class="row"><label>Theme mode</label><div class="seg" data-set="theme">
+        <div class="row"><label>Theme</label><div class="seg" data-set="theme">
           <button data-v="dark">Dark</button><button data-v="light">Light</button><button data-v="system">System</button>
         </div></div>
-        <div class="row"><label>Color preset</label>
-          <select id="theme-preset" class="field" style="width:175px">
-            <option value="aurora">Crimson-Violet Aurora</option>
-            <option value="aurora-dark">Aurora Dark</option>
-            <option value="midnight-purple">Midnight Purple</option>
-            <option value="crimson-night">Crimson Night</option>
-            <option value="obsidian">Obsidian</option>
-            <option value="graphite">Graphite</option>
-            <option value="pure-black">Pure Black</option>
-            <option value="minimal-light">Minimal Light</option>
-            <option value="pearl-light">Pearl Light</option>
-          </select>
-        </div>
-        <div class="row"><label>Custom accent color</label><input id="set-accent" type="color" value="#fa1e4e" style="width:44px;height:28px;border:0;background:none;cursor:pointer"></div>
-        <div class="row"><label>Anonymous usage &amp; shield stats</label><button type="button" class="toggle" id="set-telemetry"></button></div>
-        <div class="row"><label>Browsing history</label><button type="button" class="btn" id="open-history-btn"><svg><use href="#i-clock"/></svg>Open History</button></div>
 
         <h3>Privacy</h3>
         <div class="row"><label>Shield</label><div class="seg" data-set="shield">
@@ -276,7 +273,7 @@
 
         <h3>About</h3>
         <div class="about">
-          <div class="about-mark"><span class="ring"></span></div>
+          <div class="about-mark"><svg><use href="#i-logo"/></svg></div>
           <div>
             <div class="about-name">PS Browser <span id="about-version"></span></div>
             <div class="about-credit" id="about-credit"></div>
@@ -344,41 +341,15 @@
     </div>
   </section>
 
-  <section id="history" class="overlay" hidden>
-    <div class="panel wide">
-      <header><h2>History</h2><div class="dl-head-acts"><button class="btn danger" id="hist-clear-btn">Clear all</button><button class="ib" data-close title="Close (Esc)"><svg><use href="#i-x"/></svg></button></div></header>
-      <div class="pw-bar"><label class="pw-search"><svg><use href="#i-search"/></svg><input id="hist-search" placeholder="Search history..." spellcheck="false" autocomplete="off"></label></div>
-      <div class="panel-body">
-        <ul id="hist-list"></ul>
-        <div id="hist-empty" class="pw-empty" hidden>
-          <svg><use href="#i-clock"/></svg>
-          <p>No browsing history yet.</p>
-          <p class="note">Pages you visit will appear here for quick access.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="qr-modal" class="overlay" hidden>
-    <div class="panel" style="height:auto;max-width:340px;margin:auto">
-      <header><h2>Share QR Code</h2><button class="ib" data-close title="Close (Esc)"><svg><use href="#i-x"/></svg></button></header>
-      <div class="panel-body" style="text-align:center">
-        <canvas id="qr-canvas" width="200" height="200" style="border-radius:12px;background:#fff;padding:10px;margin:8px auto"></canvas>
-        <p class="note" id="qr-url-label" style="word-break:break-all"></p>
-        <button type="button" class="btn accent" id="qr-copy-btn" style="margin-top:8px">Copy URL</button>
-      </div>
-    </div>
-  </section>
-
   <section id="cloud" class="overlay" hidden>
     <div class="panel cloud-drawer">
       <header><h2>PS Cloud &amp; Live Updates</h2><button class="ib" data-close title="Close (Esc)"><svg><use href="#i-x"/></svg></button></header>
       <div class="panel-body">
         <div class="cloud-section-label">User Account Sync</div>
         <div class="cloud-card" id="cloud-auth-box">
-          <input class="field" id="cloud-worker" placeholder="Worker URL (https://psb-cloud-worker....workers.dev)" spellcheck="false">
-          <input class="field" id="cloud-email" type="email" placeholder="Account email" spellcheck="false">
-          <input class="field" id="cloud-pass" type="password" placeholder="Account password (used for E2EE key)">
+          <input class="field" id="cloud-worker" placeholder="Worker URL (https://psb-cloud-worker.workers.dev)" spellcheck="false" autocomplete="off">
+          <input class="field" id="cloud-email" type="email" placeholder="Account email" spellcheck="false" autocomplete="off">
+          <input class="field" id="cloud-pass" type="password" placeholder="Password (also encrypts your vault)" autocomplete="off">
           <div class="cloud-acts">
             <button class="btn accent" id="cloud-login">Sign in</button>
             <button class="btn" id="cloud-register">Create account</button>
@@ -387,35 +358,37 @@
         </div>
         <div class="cloud-card cloud-user-card" id="cloud-sync-box" hidden>
           <div class="cloud-user-row">
-            <span class="cloud-avatar">PS</span>
+            <span class="cloud-avatar" id="cloud-avatar">PS</span>
             <div class="cloud-user-info">
               <strong id="cloud-user-name">PS Account</strong>
               <div class="cloud-meta" id="cloud-user-meta">Synced to Cloudflare Edge</div>
             </div>
+            <i class="live-dot" title="Connected"></i>
           </div>
           <div class="cloud-acts">
-            <button class="btn accent" id="cloud-push">Sync Now</button>
+            <button class="btn accent" id="cloud-push">Sync now</button>
             <button class="btn" id="cloud-pull">Restore</button>
             <button class="btn" id="cloud-logout">Sign out</button>
           </div>
         </div>
 
         <div class="cloud-toggles">
-          <div class="cloud-toggle-row"><span><svg><use href="#i-star"/></svg>Sync Bookmarks</span><button type="button" class="toggle on" data-sync-pref="bookmarks"></button></div>
-          <div class="cloud-toggle-row"><span><svg><use href="#i-edit"/></svg>Quick Notes</span><button type="button" class="toggle on" data-sync-pref="notes"></button></div>
-          <div class="cloud-toggle-row"><span><svg><use href="#i-layout"/></svg>Workspaces</span><button type="button" class="toggle on" data-sync-pref="workspaces"></button></div>
-          <div class="cloud-toggle-row"><span><svg><use href="#i-globe"/></svg>Speed Dial</span><button type="button" class="toggle on" data-sync-pref="shortcuts"></button></div>
+          <div class="cloud-toggle-row"><span><svg><use href="#i-bookmark"/></svg>Sync Bookmarks</span><button type="button" class="toggle on" data-sync-pref="bookmarks" aria-label="Sync bookmarks"></button></div>
+          <div class="cloud-toggle-row"><span><svg><use href="#i-edit"/></svg>Quick Notes</span><button type="button" class="toggle on" data-sync-pref="notes" aria-label="Sync quick notes"></button></div>
+          <div class="cloud-toggle-row"><span><svg><use href="#i-layout"/></svg>Workspaces</span><button type="button" class="toggle on" data-sync-pref="workspaces" aria-label="Sync workspaces"></button></div>
+          <div class="cloud-toggle-row"><span><svg><use href="#i-globe"/></svg>Speed Dial</span><button type="button" class="toggle on" data-sync-pref="shortcuts" aria-label="Sync speed dial"></button></div>
         </div>
 
         <div class="cloud-section-label">Live Remote Config (jsDelivr CDN)</div>
         <div class="cloud-card">
-          <div class="cloud-meta" id="remote-meta">UI Theme Pack: Aurora v3 • Rules: Latest • Announcement Banner: Active</div>
+          <div class="cloud-meta" id="remote-meta">UI Theme Pack: local &bull; Rules: local</div>
           <button class="btn-grad" id="check-remote-btn">Check for Live UI Update</button>
         </div>
       </div>
     </div>
   </section>
 </div>
+<script src="brands.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

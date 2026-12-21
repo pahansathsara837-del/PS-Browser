@@ -1,5 +1,6 @@
 fn main() {
     println!("cargo:rerun-if-changed=../app/assets/psb.ico");
+    println!("cargo:rerun-if-changed=art.bmp");
     println!("cargo:rerun-if-changed=../target/release/psb.exe");
     let target_windows = std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows");
     let host_windows = std::env::var("HOST").is_ok_and(|h| h.contains("windows"));

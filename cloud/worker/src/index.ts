@@ -103,10 +103,21 @@ async function verifyJwt(token: string, secret: string): Promise<Record<string, 
   return payload;
 }
 
+// Constant-time string comparison (hashes, admin secret).
+function safeEqual(a: string, b: string): boolean {
+  const enc = new TextEncoder();
+  const x = enc.encode(a);
+  const y = enc.encode(b);
+  let diff = x.length ^ y.length;
+  for (let i = 0; i < Math.max(x.length, y.length); i++) diff |= (x[i] ?? 0) ^ (y[i] ?? 0);
+  return diff === 0;
+}
+
 async function requireUser(request: Request, env: Env): Promise<string | null> {
   const auth = request.headers.get("Authorization") || "";
   if (!auth.startsWith("Bearer ")) return null;
-  const secret = env.JWT_SECRET || "psb-dev-secret-change-in-production";
+  const secret = env.JWT_SECRET;
+  if (!secret) return null; // fail closed: never fall back to a built-in secret
   const payload = await verifyJwt(auth.slice(7), secret);
   return typeof payload?.sub === "string" ? payload.sub : null;
 }
@@ -119,7 +130,7 @@ export default {
 
     const url = new URL(request.url);
     const path = url.pathname;
-    const jwtSecret = env.JWT_SECRET || "psb-dev-secret-change-in-production";
+    const jwtSecret = env.JWT_SECRET || "";
 
     try {
       if (path === "/api/health" && request.method === "GET") {
@@ -143,6 +154,7 @@ export default {
         } catch {
           return json({ error: "Account already exists" }, 409);
         }
+        if (!jwtSecret) return json({ error: "Server is not configured" }, 503);
         const token = await signJwt({ sub: id, email, exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 30 }, jwtSecret);
         return json({ token, user: { id, email } }, 201);
       }
@@ -156,7 +168,8 @@ export default {
           .first<{ id: string; email: string; password_hash: string; salt: string }>();
         if (!row) return json({ error: "Invalid credentials" }, 401);
         const hash = await hashPassword(password, row.salt);
-        if (hash !== row.password_hash) return json({ error: "Invalid credentials" }, 401);
+        if (!safeEqual(hash, row.password_hash)) return json({ error: "Invalid credentials" }, 401);
+        if (!jwtSecret) return json({ error: "Server is not configured" }, 503);
         const token = await signJwt({ sub: row.id, email: row.email, exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 30 }, jwtSecret);
         return json({ token, user: { id: row.id, email: row.email } });
       }
@@ -233,7 +246,7 @@ export default {
 
       if (path === "/api/admin/stats" && request.method === "GET") {
         const adminSecret = request.headers.get("X-Admin-Secret") || "";
-        if (!env.ADMIN_SECRET || adminSecret !== env.ADMIN_SECRET) {
+        if (!env.ADMIN_SECRET || !safeEqual(adminSecret, env.ADMIN_SECRET)) {
           return json({ error: "Forbidden" }, 403);
         }
         const installs = await env.DB.prepare("SELECT platform, COUNT(*) as count FROM installs GROUP BY platform").all();

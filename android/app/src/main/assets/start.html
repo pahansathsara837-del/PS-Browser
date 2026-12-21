@@ -67,7 +67,7 @@ function render(){
     const ch=(it.name||h||'?')[0].toUpperCase();
     const ico=document.createElement('span');
     ico.className='ico';
-    if(h){
+    if(false){ // no third-party favicon lookups: keep browsing private
       const img=document.createElement('img');
       img.src='https://www.google.com/s2/favicons?domain='+encodeURIComponent(h)+'&sz=64';
       img.onerror=()=>{ico.classList.add('fb');ico.textContent=ch};

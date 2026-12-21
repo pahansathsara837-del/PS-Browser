@@ -7,7 +7,8 @@ use crate::{paths, web};
 
 const INDEX: &str = include_str!("../../ui/index.html");
 const CSS: &str = include_str!("../../ui/app.css");
-const AURORA_CSS: &str = include_str!("../../ui/aurora-redesign.css");
+const BRANDS: &str = include_str!("../../ui/brands.js");
+const FONT: &[u8] = include_bytes!("../../ui/inter.woff2");
 const JS: &str = include_str!("../../ui/app.js");
 
 #[derive(Default)]
@@ -61,13 +62,14 @@ pub fn serve(env: &ICoreWebView2Environment, args: &ICoreWebView2WebResourceRequ
             index().as_bytes(),
         ),
         "/app.css" => web::respond(env, args, 200, "text/css; charset=utf-8", CSS.as_bytes()),
-        "/aurora-redesign.css" => web::respond(
+        "/brands.js" => web::respond(
             env,
             args,
             200,
-            "text/css; charset=utf-8",
-            AURORA_CSS.as_bytes(),
+            "text/javascript; charset=utf-8",
+            BRANDS.as_bytes(),
         ),
+        "/inter.woff2" => web::respond(env, args, 200, "font/woff2", FONT),
         "/app.js" => web::respond(
             env,
             args,

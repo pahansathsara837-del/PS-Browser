@@ -497,7 +497,39 @@ fn set(app: &mut App, key: &str, v: &Value) {
             }
         }
         "notes" => {
-            s.notes = v.as_str().unwrap_or_default().to_string();
+            let mut notes = v.as_str().unwrap_or_default().to_string();
+            if notes.len() > 64 * 1024 {
+                let mut cut = 64 * 1024;
+                while !notes.is_char_boundary(cut) {
+                    cut -= 1;
+                }
+                notes.truncate(cut);
+            }
+            s.notes = notes;
+        }
+        "bookmarks" => {
+            if let Ok(mut list) = serde_json::from_value::<Vec<crate::store::Bookmark>>(v.clone()) {
+                list.truncate(1000);
+                s.bookmarks = list;
+            }
+        }
+        "workspaces" => {
+            if let Ok(list) = serde_json::from_value::<Vec<String>>(v.clone()) {
+                let list: Vec<String> = list
+                    .into_iter()
+                    .map(|w| w.trim().to_string())
+                    .filter(|w| !w.is_empty())
+                    .take(8)
+                    .collect();
+                // Never hide tabs: only accept a list that still names every workspace in use.
+                let in_use = app.tabs.iter().all(|t| list.contains(&t.workspace));
+                if !list.is_empty() && in_use {
+                    if !list.contains(&s.active_workspace) {
+                        s.active_workspace = list[0].clone();
+                    }
+                    s.workspaces = list;
+                }
+            }
         }
         "offerPasswords" => s.offer_passwords = v.as_bool().unwrap_or(true),
         "saveTo" => s.save_to = if v == "bitwarden" { "bitwarden" } else { "pc" }.into(),
