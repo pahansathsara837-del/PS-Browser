@@ -1425,6 +1425,7 @@ $$('[data-sync-pref]').forEach((btn) => {
 
 // --- Remote Live UI (jsDelivr CDN) & Cloudflare Edge E2EE Sync ---
 const REMOTE_CDN = 'https://cdn.jsdelivr.net/gh/pahansathsara837-del/PS-Browser@main/remote';
+const DEFAULT_WORKER = 'https://psb-cloud-worker.vinecity.workers.dev';
 let remoteInfo = { uiVer: 'local', shieldVer: 'local' };
 
 function openCloudDrawer() {
@@ -1497,7 +1498,7 @@ function renderCloudState() {
   if (meta) meta.textContent = `UI Config: v${remoteInfo.uiVer} • Shield Rules: v${remoteInfo.shieldVer}`;
   const token = localStorage.getItem('psb_cloud_token');
   const email = localStorage.getItem('psb_cloud_email');
-  const worker = localStorage.getItem('psb_cloud_worker') || '';
+  const worker = localStorage.getItem('psb_cloud_worker') || DEFAULT_WORKER;
   if ($('#cloud-worker') && !$('#cloud-worker').value) $('#cloud-worker').value = worker;
   if ($('#cloud-auth-box')) $('#cloud-auth-box').hidden = Boolean(token);
   if ($('#cloud-sync-box')) $('#cloud-sync-box').hidden = !token;
@@ -1539,7 +1540,7 @@ async function decryptVault(ciphertextB64, ivB64, pass, email) {
 }
 
 async function cloudAuth(endpoint) {
-  const worker = ($('#cloud-worker').value || '').trim().replace(/\/$/, '');
+  const worker = ($('#cloud-worker').value || DEFAULT_WORKER).trim().replace(/\/$/, '');
   const email = ($('#cloud-email').value || '').trim();
   const password = $('#cloud-pass').value || '';
   if (!worker || !email || password.length < 8) {
@@ -1579,7 +1580,7 @@ $('#cloud-logout')?.addEventListener('click', () => {
 });
 
 $('#cloud-push')?.addEventListener('click', async () => {
-  const worker = localStorage.getItem('psb_cloud_worker');
+  const worker = localStorage.getItem('psb_cloud_worker') || DEFAULT_WORKER;
   const token = localStorage.getItem('psb_cloud_token');
   const email = localStorage.getItem('psb_cloud_email');
   const pass = sessionStorage.getItem('psb_cloud_pass');
@@ -1604,7 +1605,7 @@ $('#cloud-push')?.addEventListener('click', async () => {
 });
 
 $('#cloud-pull')?.addEventListener('click', async () => {
-  const worker = localStorage.getItem('psb_cloud_worker');
+  const worker = localStorage.getItem('psb_cloud_worker') || DEFAULT_WORKER;
   const token = localStorage.getItem('psb_cloud_token');
   const email = localStorage.getItem('psb_cloud_email');
   const pass = sessionStorage.getItem('psb_cloud_pass');

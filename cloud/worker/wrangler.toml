@@ -5,7 +5,7 @@ compatibility_date = "2025-01-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "psb-cloud-db"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "2e46cbfd-9f9b-4a46-9211-96d962f9ac53"
 
 [vars]
 GITHUB_REPO = "pahansathsara837-del/PS-Browser"

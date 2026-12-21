@@ -4,7 +4,7 @@ const state = {
   cfg: {
     repo: localStorage.getItem("psb_repo") || "pahansathsara837-del/PS-Browser",
     pat: localStorage.getItem("psb_gh_pat") || "",
-    workerUrl: localStorage.getItem("psb_worker_url") || "",
+    workerUrl: localStorage.getItem("psb_worker_url") || "https://psb-cloud-worker.vinecity.workers.dev",
     adminSecret: localStorage.getItem("psb_admin_secret") || "",
   },
   uiConfig: null,
