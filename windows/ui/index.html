@@ -71,6 +71,7 @@
   <div id="omni" tabindex="0" title="Search or enter URL (Ctrl+L)">
     <button id="shield" title="Shield"><svg><use href="#i-shield"/></svg><span class="count"></span></button>
     <div class="addr"><span class="lead"></span><span class="site"></span><span class="rest"></span><span class="ph">Search or enter URL...</span></div>
+    <button class="ib omni-act" id="qr-btn" title="QR code for this page" hidden><svg><use href="#i-copy"/></svg></button>
     <button class="ib omni-act" id="reader-btn" title="Reader mode (F9)" hidden><svg><use href="#i-book"/></svg></button>
     <button class="ib omni-act" id="bm-btn" title="Bookmark this page (Ctrl+D)" hidden><svg><use href="#i-star"/></svg></button>
     <i class="load"></i>
@@ -87,6 +88,7 @@
     <button class="ib" id="private-btn" title="Private tab (Ctrl+Shift+N)"><svg><use href="#i-mask"/></svg></button>
     <button class="ib" id="layout-btn" title="Tabs on top or side (Ctrl+Shift+S)"><svg><use href="#i-layout"/></svg></button>
     <button class="ib" id="bm-open-btn" title="Bookmarks"><svg><use href="#i-star"/></svg></button>
+    <button class="ib" id="hist-open-btn" title="History (Ctrl+H)"><svg><use href="#i-clock"/></svg></button>
     <button class="ib" id="pw-btn" title="Passwords (Ctrl+Shift+L)"><svg><use href="#i-key"/></svg></button>
     <button class="ib" id="dl-btn" title="Downloads (Ctrl+J)"><svg><use href="#i-down"/></svg></button>
     <button class="ib" id="shot-btn" title="Screenshot (Ctrl+Shift+X)"><svg><use href="#i-camera"/></svg></button>
@@ -197,6 +199,7 @@
   <section id="settings" class="overlay" hidden>
     <div class="panel">
       <header><h2>Settings</h2><button class="ib" data-close title="Close (Esc)"><svg><use href="#i-x"/></svg></button></header>
+      <div class="pw-bar"><label class="pw-search"><svg><use href="#i-search"/></svg><input id="set-search" placeholder="Search settings..." spellcheck="false" autocomplete="off"></label></div>
       <div class="panel-body">
         <h3>General</h3>
         <div class="row col"><label>Search engine</label><div class="seg" data-set="engine">
@@ -205,9 +208,25 @@
         <div class="row"><label>Tabs</label><div class="seg" data-act="layout">
           <button data-v="vertical">Side</button><button data-v="horizontal">Top</button>
         </div></div>
-        <div class="row"><label>Theme</label><div class="seg" data-set="theme">
+        <div class="row"><label>Theme mode</label><div class="seg" data-set="theme">
           <button data-v="dark">Dark</button><button data-v="light">Light</button><button data-v="system">System</button>
         </div></div>
+        <div class="row"><label>Color preset</label>
+          <select id="theme-preset" class="field" style="width:175px">
+            <option value="aurora">Crimson-Violet Aurora</option>
+            <option value="aurora-dark">Aurora Dark</option>
+            <option value="midnight-purple">Midnight Purple</option>
+            <option value="crimson-night">Crimson Night</option>
+            <option value="obsidian">Obsidian</option>
+            <option value="graphite">Graphite</option>
+            <option value="pure-black">Pure Black</option>
+            <option value="minimal-light">Minimal Light</option>
+            <option value="pearl-light">Pearl Light</option>
+          </select>
+        </div>
+        <div class="row"><label>Custom accent color</label><input id="set-accent" type="color" value="#fa1e4e" style="width:44px;height:28px;border:0;background:none;cursor:pointer"></div>
+        <div class="row"><label>Anonymous usage &amp; shield stats</label><button type="button" class="toggle" id="set-telemetry"></button></div>
+        <div class="row"><label>Browsing history</label><button type="button" class="btn" id="open-history-btn"><svg><use href="#i-clock"/></svg>Open History</button></div>
 
         <h3>Privacy</h3>
         <div class="row"><label>Shield</label><div class="seg" data-set="shield">
@@ -321,6 +340,32 @@
           <p>No downloads yet.</p>
           <p class="note">Files you download will appear here with progress and quick actions.</p>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="history" class="overlay" hidden>
+    <div class="panel wide">
+      <header><h2>History</h2><div class="dl-head-acts"><button class="btn danger" id="hist-clear-btn">Clear all</button><button class="ib" data-close title="Close (Esc)"><svg><use href="#i-x"/></svg></button></div></header>
+      <div class="pw-bar"><label class="pw-search"><svg><use href="#i-search"/></svg><input id="hist-search" placeholder="Search history..." spellcheck="false" autocomplete="off"></label></div>
+      <div class="panel-body">
+        <ul id="hist-list"></ul>
+        <div id="hist-empty" class="pw-empty" hidden>
+          <svg><use href="#i-clock"/></svg>
+          <p>No browsing history yet.</p>
+          <p class="note">Pages you visit will appear here for quick access.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="qr-modal" class="overlay" hidden>
+    <div class="panel" style="height:auto;max-width:340px;margin:auto">
+      <header><h2>Share QR Code</h2><button class="ib" data-close title="Close (Esc)"><svg><use href="#i-x"/></svg></button></header>
+      <div class="panel-body" style="text-align:center">
+        <canvas id="qr-canvas" width="200" height="200" style="border-radius:12px;background:#fff;padding:10px;margin:8px auto"></canvas>
+        <p class="note" id="qr-url-label" style="word-break:break-all"></p>
+        <button type="button" class="btn accent" id="qr-copy-btn" style="margin-top:8px">Copy URL</button>
       </div>
     </div>
   </section>

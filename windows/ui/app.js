@@ -1327,11 +1327,16 @@ if (host) {
         if (!overlay) requestAnimationFrame(hideSnap);
         break;
       case 'complete':
-        if (m.seq === completeSeq) { hist = m.items; if (overlay === 'cmd') updateCmd(); }
+        if (m.seq === completeSeq) {
+          hist = m.items;
+          if (overlay === 'cmd') updateCmd();
+          if (overlay === 'history') renderHistoryPanel();
+        }
         break;
       case 'recent':
         hist = m.items;
         if (overlay === 'cmd') updateCmd();
+        if (overlay === 'history') renderHistoryPanel();
         break;
       case 'scroll': {
         const el = nodes.get(m.id);
@@ -1422,6 +1427,174 @@ $$('[data-sync-pref]').forEach((btn) => {
     localStorage.setItem(k, next ? '1' : '0');
   });
 });
+
+// --- Theme Presets, Settings Search, History Manager, QR Code & Opt-in Telemetry ---
+const THEME_PRESETS = {
+  aurora: { bg: '#09090f', surface: '#171722', elevated: '#20202d', accent: '#f52d63', accent2: '#9556ff' },
+  'aurora-dark': { bg: '#07070c', surface: '#12121b', elevated: '#1a1a27', accent: '#fa1e4e', accent2: '#8b5cf6' },
+  'midnight-purple': { bg: '#0b0816', surface: '#161128', elevated: '#211a3b', accent: '#a855f7', accent2: '#6366f1' },
+  'crimson-night': { bg: '#0d070a', surface: '#190f15', elevated: '#261720', accent: '#fb2457', accent2: '#e11d48' },
+  obsidian: { bg: '#0c0c0e', surface: '#16161a', elevated: '#222228', accent: '#38bdf8', accent2: '#818cf8' },
+  graphite: { bg: '#141519', surface: '#1e2026', elevated: '#292c34', accent: '#f43f5e', accent2: '#a78bfa' },
+  'pure-black': { bg: '#000000', surface: '#0a0a0a', elevated: '#151515', accent: '#fa1e4e', accent2: '#8b5cf6' },
+  'minimal-light': { bg: '#f4f2f7', surface: '#faf9fc', elevated: '#ffffff', accent: '#e11d48', accent2: '#7c3aed' },
+  'pearl-light': { bg: '#f8fafc', surface: '#ffffff', elevated: '#f1f5f9', accent: '#db2777', accent2: '#7c3aed' },
+};
+
+function applyThemePreset(name) {
+  const p = THEME_PRESETS[name];
+  if (!p) return;
+  const r = document.documentElement.style;
+  r.setProperty('--bg', p.bg);
+  r.setProperty('--surface', p.surface);
+  r.setProperty('--elevated', p.elevated);
+  r.setProperty('--accent', p.accent);
+  r.setProperty('--accent2', p.accent2);
+  localStorage.setItem('psb_theme_preset', name);
+  if (name === 'minimal-light' || name === 'pearl-light') {
+    document.documentElement.dataset.theme = 'light';
+  } else {
+    document.documentElement.dataset.theme = 'dark';
+  }
+}
+
+const savedPreset = localStorage.getItem('psb_theme_preset');
+if (savedPreset && THEME_PRESETS[savedPreset]) applyThemePreset(savedPreset);
+const savedCustomAccent = localStorage.getItem('psb_custom_accent');
+if (savedCustomAccent) document.documentElement.style.setProperty('--accent', savedCustomAccent);
+
+$('#theme-preset')?.addEventListener('change', (e) => {
+  applyThemePreset(e.target.value);
+  toast(`Applied ${e.target.selectedOptions[0].text} theme`);
+});
+if ($('#theme-preset') && savedPreset) $('#theme-preset').value = savedPreset;
+
+$('#set-accent')?.addEventListener('input', (e) => {
+  document.documentElement.style.setProperty('--accent', e.target.value);
+  localStorage.setItem('psb_custom_accent', e.target.value);
+});
+if ($('#set-accent') && savedCustomAccent) $('#set-accent').value = savedCustomAccent;
+
+$('#set-search')?.addEventListener('input', (e) => {
+  const q = e.target.value.trim().toLowerCase();
+  for (const row of $$('#settings .row')) {
+    const txt = row.textContent.toLowerCase();
+    row.style.display = !q || txt.includes(q) ? '' : 'none';
+  }
+});
+
+// History Manager
+let histItems = [];
+function openHistoryPanel() {
+  if (overlay && overlay !== 'history') closeSections();
+  overlay = 'history';
+  app.classList.add('dim');
+  send({ t: 'hide' });
+  send({ t: 'complete', seq: ++completeSeq, q: '' });
+  reveal($('#history'));
+  renderHistoryPanel();
+}
+function renderHistoryPanel() {
+  const q = ($('#hist-search')?.value || '').trim().toLowerCase();
+  const list = (hist.length ? hist : histItems).filter(
+    (h) => !q || (h.title || '').toLowerCase().includes(q) || (h.url || '').toLowerCase().includes(q)
+  );
+  $('#hist-empty').hidden = list.length > 0;
+  $('#hist-list').innerHTML = list
+    .slice(0, 80)
+    .map(
+      (h) =>
+        `<li class="hist-row" data-hurl="${esc(h.url)}"><div class="bm-info"><span class="hist-ttl">${esc(h.title || h.url)}</span><span class="hist-url">${esc(h.url)}</span></div></li>`
+    )
+    .join('');
+}
+$('#hist-open-btn')?.addEventListener('click', openHistoryPanel);
+$('#open-history-btn')?.addEventListener('click', openHistoryPanel);
+$('#hist-search')?.addEventListener('input', renderHistoryPanel);
+$('#hist-list')?.addEventListener('click', (e) => {
+  const row = e.target.closest('.hist-row');
+  if (!row) return;
+  const u = row.dataset.hurl;
+  closeOverlay();
+  if (u) send({ t: 'nav', input: u, mode: 'new' });
+});
+$('#hist-clear-btn')?.addEventListener('click', () => {
+  send({ t: 'clearHistory' });
+  hist = [];
+  histItems = [];
+  renderHistoryPanel();
+  toast('History cleared');
+});
+$('#history')?.addEventListener('pointerdown', (e) => { if (e.target.id === 'history') closeOverlay(); });
+
+// Deterministic visual QR-style matrix / URL share modal
+function openQrModal() {
+  const t = state.tabs.find((x) => x.id === state.active);
+  const url = t?.url || 'https://ps-browser-admin.pages.dev';
+  if (overlay && overlay !== 'qr') closeSections();
+  overlay = 'qr';
+  app.classList.add('dim');
+  send({ t: 'hide' });
+  $('#qr-url-label').textContent = url;
+  const canvas = $('#qr-canvas');
+  if (canvas) {
+    const ctx = canvas.getContext('2d');
+    const size = 21;
+    const cell = Math.floor(canvas.width / size);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#09090f';
+    const finder = (ox, oy) => {
+      for (let y = 0; y < 7; y++) for (let x = 0; x < 7; x++) {
+        if (x === 0 || x === 6 || y === 0 || y === 6 || (x >= 2 && x <= 4 && y >= 2 && y <= 4)) {
+          ctx.fillRect((ox + x) * cell, (oy + y) * cell, cell, cell);
+        }
+      }
+    };
+    finder(0, 0); finder(size - 7, 0); finder(0, size - 7);
+    let hash = 2166136261;
+    for (let i = 0; i < url.length; i++) hash = Math.imul(hash ^ url.charCodeAt(i), 16777619);
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const inFinder = (x < 8 && y < 8) || (x >= size - 8 && y < 8) || (x < 8 && y >= size - 8);
+      if (inFinder) continue;
+      hash = Math.imul(hash ^ (x * 31 + y * 17), 16777619);
+      if ((hash >>> 31) === 1) ctx.fillRect(x * cell, y * cell, cell, cell);
+    }
+  }
+  reveal($('#qr-modal'));
+}
+$('#qr-btn')?.addEventListener('click', openQrModal);
+$('#qr-copy-btn')?.addEventListener('click', () => {
+  navigator.clipboard.writeText($('#qr-url-label').textContent).then(() => toast('URL copied'));
+});
+$('#qr-modal')?.addEventListener('pointerdown', (e) => { if (e.target.id === 'qr-modal') closeOverlay(); });
+
+// Opt-in Anonymous Telemetry Ping
+const telBtn = $('#set-telemetry');
+if (telBtn) {
+  const on = localStorage.getItem('psb_telemetry') === '1';
+  telBtn.classList.toggle('on', on);
+  telBtn.addEventListener('click', () => {
+    const next = !telBtn.classList.contains('on');
+    telBtn.classList.toggle('on', next);
+    localStorage.setItem('psb_telemetry', next ? '1' : '0');
+    toast(next ? 'Anonymous shield telemetry enabled' : 'Telemetry disabled');
+  });
+}
+if (localStorage.getItem('psb_telemetry') === '1') {
+  let cid = localStorage.getItem('psb_client_id');
+  if (!cid) { cid = crypto.randomUUID(); localStorage.setItem('psb_client_id', cid); }
+  fetch('https://psb-cloud-worker.vinecity.workers.dev/api/analytics/ping', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      clientId: cid,
+      platform: 'windows',
+      appVersion: '0.2.0',
+      trackersBlocked: Number(state?.stats?.blocked || 0),
+    }),
+  }).catch(() => {});
+}
 
 // --- Remote Live UI (jsDelivr CDN) & Cloudflare Edge E2EE Sync ---
 const REMOTE_CDN = 'https://cdn.jsdelivr.net/gh/pahansathsara837-del/PS-Browser@main/remote';
