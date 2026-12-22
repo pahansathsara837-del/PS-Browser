@@ -1446,14 +1446,9 @@ render();
 // --- Quick Notes: a checklist stored in settings.notes as JSON ---
 
 function getChecklist() {
+  localStorage.removeItem('psb_notes_list');
   const raw = state.settings.notes;
-  if (!raw || !raw.trim()) {
-    try {
-      const legacy = JSON.parse(localStorage.getItem('psb_notes_list') || 'null');
-      if (Array.isArray(legacy) && legacy.length) return legacy;
-    } catch { /* ignore */ }
-    return [];
-  }
+  if (!raw || !raw.trim()) return [];
   try {
     const v = JSON.parse(raw);
     if (Array.isArray(v)) return v.filter((n) => n && typeof n.text === 'string').slice(0, 50);

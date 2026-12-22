@@ -520,8 +520,8 @@ mod win {
                     DT_LEFT | DT_VCENTER | DT_SINGLELINE,
                 );
                 if i < 2 {
-                    let lx = sc(x0 + d + 8, s) + sc(60, s);
-                    let lx2 = sc(x0 + col_w - 6, s);
+                    let lx = sc(x0 + d + 8, s) + sc(82, s);
+                    let lx2 = sc(x0 + col_w - 8, s);
                     if lx2 > lx {
                         fill(
                             hdc,
