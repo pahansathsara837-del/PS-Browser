@@ -1,0 +1,37 @@
+{
+  "version": "1.0.0",
+  "updatedAt": "2026-12-21T00:00:00Z",
+  "maxShortcuts": 6,
+  "shortcuts": [
+    {
+      "title": "YouTube",
+      "url": "https://www.youtube.com",
+      "color": "#ff0033"
+    },
+    {
+      "title": "GitHub",
+      "url": "https://github.com",
+      "color": "#8b5cf6"
+    },
+    {
+      "title": "Google",
+      "url": "https://www.google.com",
+      "color": "#4285f4"
+    },
+    {
+      "title": "ChatGPT",
+      "url": "https://chatgpt.com",
+      "color": "#10a37f"
+    },
+    {
+      "title": "Figma",
+      "url": "https://www.figma.com",
+      "color": "#a259ff"
+    },
+    {
+      "title": "Reddit",
+      "url": "https://www.reddit.com",
+      "color": "#ff4500"
+    }
+  ]
+}

@@ -10,4 +10,5 @@
     <color name="psb_accent2">#8B5CF6</color>
     <color name="psb_private">#8B5CF6</color>
     <color name="psb_danger">#FF4D6D</color>
+    <color name="psb_ok">#34D399</color>
 </resources>

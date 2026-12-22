@@ -43,6 +43,7 @@ pub fn create_environment(
         scheme.set_has_authority_component(true);
         options.set_scheme_registrations(vec![Some(scheme.into())]);
         options.set_enable_tracking_prevention(true);
+        options.set_are_browser_extensions_enabled(true);
     }
     let options: ICoreWebView2EnvironmentOptions = options.into();
     let udf = paths::local().join("WebView2");

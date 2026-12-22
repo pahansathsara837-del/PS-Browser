@@ -2,47 +2,60 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
 <title>PS Browser</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 15%,rgba(250,30,78,.18),transparent 60%),radial-gradient(ellipse at 85% 85%,rgba(139,92,246,.12),transparent 55%),#0b0a10;color:#f0edf7;font-family:system-ui,-apple-system,sans-serif}
-.ring{width:64px;height:64px;border-radius:50%;background:conic-gradient(from 0deg,#fa1e4e,#8b5cf6,transparent 72%,#fa1e4e);-webkit-mask:radial-gradient(circle,transparent 22px,#000 24px,#000 30px,transparent 32px);margin-bottom:12px;filter:drop-shadow(0 0 14px rgba(250,30,78,.5))}
-h1{margin:0 0 18px;font-weight:300;font-size:18px;letter-spacing:6px;text-indent:6px}
-.search{width:100%;max-width:440px;display:flex;background:#1b1828;border:1px solid #2a253d;border-radius:24px;padding:4px 14px;margin-bottom:22px}
-.search input{flex:1;background:none;border:0;outline:0;color:#f0edf7;font-size:15px;height:40px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0b0a10;--glass:rgba(27,24,40,.72);--line:#2a253d;--text:#f0edf7;--muted:#9a92b0;--accent:#fa1e4e;--accent2:#8b5cf6}
+html,body{margin:0;min-height:100%}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:56px 20px 32px;background:radial-gradient(ellipse 80% 50% at 12% 8%,rgba(250,30,78,.22),transparent 60%),radial-gradient(ellipse 70% 50% at 95% 90%,rgba(139,92,246,.2),transparent 60%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.clock{font-size:64px;font-weight:300;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.greet{margin-top:10px;font-size:14px;color:var(--muted)}
+.date{margin-top:2px;font-size:12px;color:#6c6482}
+form.search{margin:26px 0 22px;width:100%;max-width:460px;display:flex;align-items:center;gap:8px;padding:0 8px 0 18px;height:52px;border-radius:26px;background:var(--glass);border:1px solid transparent;background-clip:padding-box;position:relative}
+form.search::before{content:"";position:absolute;inset:-1px;border-radius:27px;padding:1px;background:linear-gradient(120deg,var(--accent),var(--accent2));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.75;pointer-events:none}
+.search input{flex:1;min-width:0;height:100%;background:none;border:0;outline:0;color:var(--text);font-size:16px}
 .search input::placeholder{color:#6c6482}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(84px,106px));gap:12px}
-.tile{position:relative;color:#9a92b0;background:#13111c;border:1px solid #2a253d;border-radius:14px;padding:14px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;text-align:center}
-.tile:active{border-color:#fa1e4e;color:#f0edf7}
-.tile span.lbl{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.edit-btn{position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:6px;background:rgba(255,255,255,.06);color:#9a92b0;border:0;font-size:11px;line-height:20px;text-align:center;padding:0}
-.ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:15px;color:#fff;background:#1b1828;border:1px solid #2a253d;overflow:hidden}
-.ico img{width:24px;height:24px;object-fit:contain}
-.ico.fb{background:linear-gradient(135deg,#fa1e4e,#8b5cf6);border:0}
-.add{border-style:dashed;background:transparent;color:#fa1e4e}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+.search button{width:38px;height:38px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center}
+.search svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.grid{width:100%;max-width:460px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tile{position:relative;min-width:0;aspect-ratio:1/.95;border-radius:20px;background:var(--glass);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;color:var(--muted);font-size:12px;padding:8px 4px;transition:transform .15s}
+.tile:active{transform:scale(.96);border-color:var(--accent2)}
+.tile .lbl{max-width:100%;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:700;font-size:17px;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.tile.add{background:transparent;border-style:dashed}
+.tile.add .ico{background:rgba(255,255,255,.06);color:var(--muted);font-size:22px;font-weight:400}
+.edit{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:9px;border:0;background:rgba(255,255,255,.07);color:var(--muted);font-size:12px;padding:0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.66);display:none;align-items:flex-end;justify-content:center;z-index:10}
 .modal.open{display:flex}
-.box{width:100%;max-width:320px;background:#1b1828;border:1px solid #2a253d;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
-.box input{height:38px;padding:0 12px;border-radius:8px;border:1px solid #2a253d;background:#0b0a10;color:#f0edf7;font-size:14px;outline:0}
-.row{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
-.btn{height:34px;padding:0 14px;border-radius:8px;border:0;font-size:13px;font-weight:600;background:#2a253d;color:#f0edf7}
-.btn.acc{background:#fa1e4e;color:#fff}
-.btn.del{background:#3d1828;color:#ff4d6d;margin-right:auto}
+.box{width:100%;max-width:520px;background:#13111c;border:1px solid var(--line);border-radius:24px 24px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.box b{font-size:17px}
+.box input{height:48px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:#0b0a10;color:var(--text);font-size:16px;outline:0}
+.box input:focus{border-color:var(--accent2)}
+.row{display:flex;gap:10px;margin-top:4px}
+.btn{flex:1;height:46px;border-radius:14px;border:0;font-size:15px;font-weight:600;background:#2a253d;color:var(--text)}
+.btn.acc{background:linear-gradient(120deg,var(--accent),var(--accent2));color:#fff}
+.btn.del{flex:none;padding:0 16px;background:#3d1828;color:#ff7a93}
+.foot{margin-top:auto;padding-top:28px;font-size:11.5px;color:#6c6482;text-align:center}
 </style>
 </head>
 <body>
-<div class="ring"></div>
-<h1>PS BROWSER</h1>
-<form class="search" onsubmit="event.preventDefault();var q=document.getElementById('q').value.trim();if(q){location.href=q.includes('.')&&!q.includes(' ')?(q.startsWith('http')?q:'https://'+q):'https://www.google.com/search?q='+encodeURIComponent(q)}">
-  <input id="q" placeholder="Search or enter address" autocomplete="off">
+<div class="clock" id="clock"></div>
+<div class="greet" id="greet"></div>
+<div class="date" id="date"></div>
+<form class="search" id="search">
+  <input id="q" placeholder="Search or enter address" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+  <button type="submit" aria-label="Search"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 </form>
 <div id="grid" class="grid"></div>
+<div class="foot">No accounts. No telemetry.</div>
+
 <div id="modal" class="modal">
   <form class="box" id="form">
     <b id="mtitle">Add shortcut</b>
-    <input id="sname" placeholder="Name (e.g. YouTube)" autocomplete="off">
-    <input id="surl" placeholder="URL (e.g. https://youtube.com)" autocomplete="off">
+    <input id="sname" placeholder="Name" autocomplete="off">
+    <input id="surl" placeholder="Address, for example example.com" autocomplete="off" autocapitalize="off" inputmode="url">
     <div class="row">
       <button type="button" class="btn del" id="sdel">Remove</button>
       <button type="button" class="btn" id="scan">Cancel</button>
@@ -50,77 +63,101 @@ h1{margin:0 0 18px;font-weight:300;font-size:18px;letter-spacing:6px;text-indent
     </div>
   </form>
 </div>
+<script src="brands.js"></script>
 <script>
-const DEFAULTS=[{name:'Google',url:'https://www.google.com'},{name:'YouTube',url:'https://www.youtube.com'},{name:'GitHub',url:'https://github.com'},{name:'ChatGPT',url:'https://chatgpt.com'}];
-let items=(()=>{try{return JSON.parse(localStorage.getItem('psb_sd'))||DEFAULTS}catch{return DEFAULTS}})().slice(0,6);
+const $=id=>document.getElementById(id);
+function tick(){
+  const d=new Date(),h=d.getHours();
+  $('clock').textContent=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  $('greet').textContent=h<5?'Good night':h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+  $('date').textContent=d.toLocaleDateString([], {weekday:'long',day:'numeric',month:'long'});
+}
+tick();setInterval(tick,15000);
+
+$('search').onsubmit=e=>{
+  e.preventDefault();
+  const q=$('q').value.trim();
+  if(!q)return;
+  location.href=q;   // the browser resolves addresses and searches with your engine
+};
+
+let items=[];
+try{items=(JSON.parse(localStorage.getItem('psb_sd'))||[]).slice(0,6)}catch{}
 let editIdx=-1;
-function hostOf(u){try{return new URL(u).hostname}catch{return''}}
-function save(){try{localStorage.setItem('psb_sd',JSON.stringify(items))}catch{}}
+const hostOf=u=>{try{return new URL(u).hostname.replace(/^www\./,'').toLowerCase()}catch{return''}};
+function brandFor(h){
+  const B=window.PSB_BRANDS||{};
+  if(!h)return null;
+  if(B[h])return B[h];
+  const parts=h.split('.');
+  for(let i=1;i<parts.length-1;i++){const sub=parts.slice(i).join('.');if(B[sub])return B[sub];}
+  return null;
+}
+const save=()=>{try{localStorage.setItem('psb_sd',JSON.stringify(items))}catch{}};
 function render(){
-  const g=document.getElementById('grid');
-  g.innerHTML='';
+  const g=$('grid');
+  g.textContent='';
   items.forEach((it,i)=>{
-    const d=document.createElement('div');
-    d.className='tile';
-    d.onclick=()=>{location.href=it.url};
-    const h=hostOf(it.url);
-    const ch=(it.name||h||'?')[0].toUpperCase();
+    const t=document.createElement('div');
+    t.className='tile';
+    t.onclick=()=>{location.href=it.url};
     const ico=document.createElement('span');
     ico.className='ico';
-    if(false){ // no third-party favicon lookups: keep browsing private
-      const img=document.createElement('img');
-      img.src='https://www.google.com/s2/favicons?domain='+encodeURIComponent(h)+'&sz=64';
-      img.onerror=()=>{ico.classList.add('fb');ico.textContent=ch};
-      ico.appendChild(img);
-    }else{ico.classList.add('fb');ico.textContent=ch}
+    const b=brandFor(hostOf(it.url));
+    if(b){
+      ico.style.color=b.c.toUpperCase()==='#FFFFFF'?'var(--text)':b.c;
+      const sv=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      sv.setAttribute('viewBox','0 0 24 24');
+      sv.setAttribute('width','22');
+      sv.setAttribute('height','22');
+      sv.setAttribute('fill','currentColor');
+      const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+      p.setAttribute('d',b.p);
+      sv.appendChild(p);
+      ico.appendChild(sv);
+    }else{
+      ico.textContent=(it.name||hostOf(it.url)||'?')[0].toUpperCase();
+    }
     const ed=document.createElement('button');
-    ed.className='edit-btn';ed.textContent='✎';
-    ed.onclick=(e)=>{e.stopPropagation();openM(i)};
-    const lbl=document.createElement('span');
-    lbl.className='lbl';lbl.textContent=it.name||h;
-    d.append(ico,ed,lbl);
-    g.appendChild(d);
+    ed.className='edit';ed.textContent='\u270E';ed.setAttribute('aria-label','Edit shortcut');
+    ed.onclick=e=>{e.stopPropagation();openM(i)};
+    const l=document.createElement('span');
+    l.className='lbl';l.textContent=it.name||hostOf(it.url);
+    t.append(ico,ed,l);
+    g.appendChild(t);
   });
-  if(items.length<6){
-    const add=document.createElement('div');
-    add.className='tile add';
-    add.onclick=()=>openM(-1);
-    add.innerHTML='<span class="ico" style="border:0;background:none;color:#fa1e4e;font-size:22px">+</span><span class="lbl">Add</span>';
-    g.appendChild(add);
+  for(let n=items.length;n<6;n++){
+    const a=document.createElement('div');
+    a.className='tile add';
+    a.onclick=()=>openM(-1);
+    a.innerHTML='<span class="ico">+</span><span class="lbl">Add</span>';
+    g.appendChild(a);
   }
 }
 function openM(i){
   editIdx=i;
   const it=i>=0?items[i]:null;
-  document.getElementById('mtitle').textContent=it?'Edit shortcut':'Add shortcut';
-  document.getElementById('sname').value=it?it.name:'';
-  document.getElementById('surl').value=it?it.url:'';
-  document.getElementById('sdel').style.display=it?'block':'none';
-  document.getElementById('modal').classList.add('open');
+  $('mtitle').textContent=it?'Edit shortcut':'Add shortcut';
+  $('sname').value=it?it.name:'';
+  $('surl').value=it?it.url:'';
+  $('sdel').style.display=it?'block':'none';
+  $('modal').classList.add('open');
+  setTimeout(()=>(it?$('sname'):$('surl')).focus(),60);
 }
-document.getElementById('scan').onclick=()=>document.getElementById('modal').classList.remove('open');
-document.getElementById('sdel').onclick=()=>{if(editIdx>=0){items.splice(editIdx,1);save();render()}document.getElementById('modal').classList.remove('open')};
-document.getElementById('form').onsubmit=(e)=>{
+const closeM=()=>$('modal').classList.remove('open');
+$('scan').onclick=closeM;
+$('modal').onclick=e=>{if(e.target===$('modal'))closeM()};
+$('sdel').onclick=()=>{if(editIdx>=0){items.splice(editIdx,1);save();render()}closeM()};
+$('form').onsubmit=e=>{
   e.preventDefault();
-  let u=document.getElementById('surl').value.trim();if(!u)return;
-  if(!/^[a-z]+:\/\//i.test(u))u='https://'+u;
-  let n=document.getElementById('sname').value.trim()||hostOf(u).replace(/^www\./,'')||u;
+  let u=$('surl').value.trim();
+  if(!u)return;
+  if(!/^https?:\/\//i.test(u))u='https://'+u;
+  const n=$('sname').value.trim()||hostOf(u)||u;
   if(editIdx>=0)items[editIdx]={name:n,url:u};else if(items.length<6)items.push({name:n,url:u});
-  save();render();document.getElementById('modal').classList.remove('open');
+  save();render();closeM();
 };
 render();
-(async function syncRemote(){
-  try{
-    const r=await fetch('https://cdn.jsdelivr.net/gh/pahansathsara837-del/PS-Browser@main/remote/ui-config.json?t='+Math.floor(Date.now()/60000));
-    if(!r.ok)return;
-    const u=await r.json();
-    if(u.theme){
-      if(u.theme.accent)document.documentElement.style.setProperty('--accent',u.theme.accent);
-      if(u.theme.accent2)document.documentElement.style.setProperty('--accent2',u.theme.accent2);
-      if(u.theme.bg)document.documentElement.style.setProperty('--bg',u.theme.bg);
-    }
-  }catch(_){}
-})();
 </script>
 </body>
 </html>

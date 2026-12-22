@@ -814,6 +814,25 @@ fn on_message(app: &mut App, v: Value) {
                 open(app, "menu");
             }
         }
+        "ext" => match v["op"].as_str().unwrap_or_default() {
+            "list" => crate::extensions::refresh(app),
+            "add" => crate::extensions::add(app),
+            "enable" => {
+                if let Some(id) = v["id"].as_str() {
+                    crate::extensions::apply(
+                        app,
+                        id.to_string(),
+                        crate::extensions::Op::Enable(v["on"].as_bool().unwrap_or(true)),
+                    );
+                }
+            }
+            "remove" => {
+                if let Some(id) = v["id"].as_str() {
+                    crate::extensions::apply(app, id.to_string(), crate::extensions::Op::Remove);
+                }
+            }
+            _ => {}
+        },
         "pw" => passwords::on_ui(app, v),
         "smoke" => smoke_step(app),
         other => log!("unknown ui message {other}"),

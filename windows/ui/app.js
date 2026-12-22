@@ -75,30 +75,16 @@ function rowClass(t, base) {
 
 const nodes = new Map();
 
-function renderWorkspaces() {
-  const box = $('#workspaces');
-  if (!box) return;
-  const list = state.settings.workspaces || ['Personal', 'Work', 'Dev'];
-  const active = state.settings.activeWorkspace || list[0];
-  box.innerHTML = list.map((w) => {
-    const count = state.tabs.filter((t) => (t.workspace || 'Personal') === w).length;
-    return `<button class="ws-pill${w === active ? ' on' : ''}" data-ws="${esc(w)}">${esc(w)}${count ? `<span>${count}</span>` : ''}</button>`;
-  }).join('');
-}
-
 function renderTabs() {
-  renderWorkspaces();
   const list = $('#tabs');
   const pins = $('#pinned');
   const before = new Map();
   for (const [id, el] of nodes) before.set(id, el.getBoundingClientRect());
 
-  const activeWs = state.settings.activeWorkspace || 'Personal';
   const seen = new Set();
   const normal = [];
   const pinned = [];
   for (const t of state.tabs) {
-    if ((t.workspace || 'Personal') !== activeWs) continue;
     seen.add(t.id);
     let el = nodes.get(t.id);
     const kind = t.pinned ? 'pin' : 'tab';
@@ -287,8 +273,10 @@ function renderNav() {
   app.classList.toggle('max', !!a.max);
   $('[data-win="max"]').title = a.max ? 'Restore' : 'Maximize';
   app.classList.toggle('no-fill', !state.settings.progressFill);
+  const wasEmpty = !$('#empty').hidden;
   $('#empty').hidden = state.tabs.length > 0;
-  app.classList.toggle('no-tabs', !state.tabs.some((t) => (t.workspace || 'Personal') === (state.settings.activeWorkspace || 'Personal')) && state.tabs.length === 0);
+  if (!$('#empty').hidden && !wasEmpty) send({ t: 'recent' });
+  app.classList.toggle('no-tabs', state.tabs.length === 0);
 
   const pill = $('#update-pill');
   pill.hidden = !a.updateReady;
@@ -419,6 +407,8 @@ async function hostOpened(what, snap) {
   }
   if (what === 'settings') {
     renderSettings();
+    renderExtensions();
+    send({ t: 'ext', op: 'list' });
     reveal($('#settings'));
     return;
   }
@@ -619,14 +609,12 @@ function openMenu() {
   pending = null;
   const t = state.tabs.find((t) => t.id === id);
   if (!t) return closeOverlay();
-  const ws = (state.settings.workspaces || ['Personal', 'Work', 'Dev']).filter((w) => w !== (t.workspace || 'Personal'));
   const items = [
     { label: t.pinned ? 'Unpin' : 'Pin', icon: 'pin', run: () => send({ t: 'pin', id }) },
     { label: 'Duplicate', icon: 'copy', run: () => { send({ t: 'switch', id }); send({ t: 'cmd', name: 'duplicate' }); } },
     { label: t.muted ? 'Unmute' : 'Mute', icon: t.muted ? 'audio' : 'muted', run: () => send({ t: 'mute', id }) },
     { label: 'Copy address', icon: 'globe', run: () => navigator.clipboard.writeText(t.url).then(() => toast('Address copied'), () => toast('Could not copy address')) },
     { label: 'Capture screenshot', icon: 'camera', run: () => { send({ t: 'switch', id }); send({ t: 'cmd', name: 'screenshot' }); } },
-    ...ws.map((w) => ({ label: `Move to ${w}`, icon: 'switch', run: () => send({ t: 'workspace', op: 'moveTab', id, name: w }) })),
     { sep: true },
     { label: 'Close', icon: 'x', run: () => send({ t: 'close', id }) },
   ];
@@ -656,10 +644,6 @@ for (const area of [$('#tabs'), $('#pinned')]) {
   });
 }
 
-$('#workspaces')?.addEventListener('click', (e) => {
-  const b = e.target.closest('[data-ws]');
-  if (b) send({ t: 'workspace', op: 'switch', name: b.dataset.ws });
-});
 
 let tipTimer = 0;
 let tipId = 0;
@@ -1193,17 +1177,56 @@ $('#bm-list')?.addEventListener('click', (e) => {
   }
 });
 
+// UI-only preferences for the start page. Kept in localStorage; they never leave this device.
+const PREF_DEFAULTS = { name: '', clock: '24', date: true, recentCard: true, notesCard: true };
+let prefs = { ...PREF_DEFAULTS };
+try { prefs = { ...PREF_DEFAULTS, ...JSON.parse(localStorage.getItem('psb_prefs') || '{}') }; } catch { /* defaults */ }
+function setPref(k, v) {
+  prefs[k] = v;
+  try { localStorage.setItem('psb_prefs', JSON.stringify(prefs)); } catch { /* storage unavailable */ }
+  applyPrefs();
+}
+function applyPrefs() {
+  $('.recent-card')?.toggleAttribute('hidden', !prefs.recentCard);
+  $('.notes-card')?.toggleAttribute('hidden', !prefs.notesCard);
+  $('.bento-main')?.classList.toggle('cards-' + ((prefs.recentCard ? 1 : 0) + (prefs.notesCard ? 1 : 0)), true);
+  for (const n of [0, 1, 2]) if (n !== (prefs.recentCard ? 1 : 0) + (prefs.notesCard ? 1 : 0)) $('.bento-main')?.classList.remove('cards-' + n);
+  for (const seg of $$('#settings .seg[data-pref]')) for (const b of seg.children) b.classList.toggle('on', b.dataset.v === String(prefs[seg.dataset.pref]));
+  for (const t of $$('#settings .toggle[data-pref]')) t.classList.toggle('on', !!prefs[t.dataset.pref]);
+  const nm = $('#pref-name');
+  if (nm && document.activeElement !== nm) nm.value = prefs.name;
+  updateClock();
+}
+for (const seg of $$('#settings .seg[data-pref]')) seg.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setPref(seg.dataset.pref, b.dataset.v); });
+for (const t of $$('#settings .toggle[data-pref]')) t.addEventListener('click', () => setPref(t.dataset.pref, !prefs[t.dataset.pref]));
+$('#pref-name')?.addEventListener('input', (e) => setPref('name', e.target.value.trim().slice(0, 24)));
+
 function updateClock() {
   const clk = $('#sd-clock');
   const grt = $('#sd-greet');
   if (!clk || !grt) return;
   const d = new Date();
-  clk.textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+  clk.textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: prefs.clock === '12' });
   const h = d.getHours();
-  grt.textContent = (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + ' — PS Browser';
+  const hello = h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  grt.textContent = prefs.name ? `${hello}, ${prefs.name}` : hello;
+  const dt = $('#sd-date');
+  if (dt) {
+    dt.hidden = !prefs.date;
+    dt.textContent = d.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' });
+  }
 }
-updateClock();
+applyPrefs();
 setInterval(updateClock, 15000);
+send({ t: 'recent' });
+const ENGINES = ['google', 'duckduckgo', 'brave', 'startpage', 'bing'];
+$('#sd-engine')?.addEventListener('click', () => {
+  const cur = ENGINES.indexOf(state.settings.engine || 'google');
+  const next = ENGINES[(cur + 1) % ENGINES.length];
+  state.settings.engine = next;
+  send({ t: 'set', key: 'engine', value: next });
+  renderSpeedDial();
+});
 $('#sd-form')?.addEventListener('submit', (e) => {
   e.preventDefault();
   const q = $('#sd-input').value.trim();
@@ -1259,25 +1282,36 @@ function renderChips() {
   };
 }
 
+function renderRecent() {
+  const ul = $('#sd-recent');
+  if (!ul) return;
+  const seen = new Set();
+  const items = [];
+  for (const h of hist) {
+    const host = hostFromUrl(h.url);
+    if (!host || seen.has(host) || !/^https?:/.test(h.url)) continue;
+    seen.add(host);
+    items.push({ host, url: h.url, title: h.title || host });
+    if (items.length === 5) break;
+  }
+  ul.innerHTML = items.length
+    ? items.map((it, i) => `<li data-recent="${i}" tabindex="0">${brandIcon(it.url, it.title)}<span class="rc-t"><b>${esc(it.title)}</b><i>${esc(it.host)}</i></span></li>`).join('')
+    : '<li class="note-empty">Pages you visit will show up here.</li>';
+  ul.onclick = (e) => {
+    const li = e.target.closest('[data-recent]');
+    if (li && items[Number(li.dataset.recent)]) send({ t: 'nav', input: items[Number(li.dataset.recent)].url, mode: 'edit' });
+  };
+}
+
 function renderSpeedDial() {
   const eng = $('#sd-engine');
   if (eng) eng.textContent = state.settings.engine || 'google';
-  const st = state.stats || {};
-  const blocked = st.blocked || 0;
-  if ($('#st-blocked')) $('#st-blocked').textContent = blocked.toLocaleString();
-  if ($('#st-cleaned')) $('#st-cleaned').textContent = (st.cleaned || 0).toLocaleString();
-  if ($('#st-https')) $('#st-https').textContent = st.https || 0;
-  const fg = $('.g-fg');
-  if (fg) fg.style.strokeDashoffset = String(289 * (1 - blocked / (blocked + 500)));
-  const off = state.settings.shield === 'off';
-  if ($('#st-state')) $('#st-state').textContent = off ? 'Shield: Off' : 'Shield: Active';
-  $('.dot-on')?.classList.toggle('off', off);
   const grid = $('#sd-grid');
   if (!grid) return;
   const list = (state.settings.shortcuts || []).slice(0, 6);
   grid.innerHTML = list.map((sc, i) => {
     return `<div class="sd-tile" role="button" tabindex="0" data-sd-i="${i}">${brandIcon(sc.url, sc.name)}<button class="sd-edit" data-sd-edit="${i}" title="Edit shortcut">${svg('edit')}</button><span>${esc(sc.name || hostFromUrl(sc.url))}</span></div>`;
-  }).join('') + (list.length < 6 ? `<button class="sd-tile sd-add" id="sd-add-btn"><span class="sd-ico">${svg('plus')}</span><span>Add</span></button>` : '');
+  }).join('') + Array.from({ length: 6 - list.length }, () => `<button class="sd-tile sd-add" data-sd-add><span class="sd-ico">${svg('plus')}</span><span>Add</span></button>`).join('');
 }
 
 function openSdModal(index) {
@@ -1299,7 +1333,7 @@ $('#sd-grid')?.addEventListener('click', (e) => {
     e.stopPropagation();
     return openSdModal(Number(edit.dataset.sdEdit));
   }
-  if (e.target.closest('#sd-add-btn')) return openSdModal(-1);
+  if (e.target.closest('[data-sd-add]')) return openSdModal(-1);
   const tile = e.target.closest('[data-sd-i]');
   if (tile) {
     const sc = (state.settings.shortcuts || [])[Number(tile.dataset.sdI)];
@@ -1369,6 +1403,7 @@ if (host) {
         break;
       case 'recent':
         hist = m.items;
+        renderRecent();
         if (overlay === 'cmd') updateCmd();
         break;
       case 'scroll': {
@@ -1398,15 +1433,10 @@ if (host) {
 
 addEventListener('resize', () => requestAnimationFrame(reportLayout));
 
-// --- Quick Notes: a checklist stored in settings.notes as JSON, so it persists and syncs ---
-const DEFAULT_NOTES = [
-  { text: 'Pin the sites you open every day', done: false },
-  { text: 'Try the command bar with Ctrl+K', done: false },
-  { text: 'Connect PS Cloud to sync devices', done: false },
-];
-
 applyMode();
 render();
+
+// --- Quick Notes: a checklist stored in settings.notes as JSON ---
 
 function getChecklist() {
   const raw = state.settings.notes;
@@ -1415,7 +1445,7 @@ function getChecklist() {
       const legacy = JSON.parse(localStorage.getItem('psb_notes_list') || 'null');
       if (Array.isArray(legacy) && legacy.length) return legacy;
     } catch { /* ignore */ }
-    return DEFAULT_NOTES.map((n) => ({ ...n }));
+    return [];
   }
   try {
     const v = JSON.parse(raw);
@@ -1437,8 +1467,44 @@ function renderChecklist() {
   const list = getChecklist();
   ul.innerHTML = list.length
     ? list.map((n, i) => `<li class="${n.done ? 'done' : ''}" data-note-i="${i}"><span class="sd-chk">${svg('check')}</span><span title="${esc(n.text)}">${esc(n.text)}</span><button class="note-del" data-note-del="${i}" title="Delete note">${svg('x')}</button></li>`).join('')
-    : '<li class="note-empty">Nothing here yet. Add a note below.</li>';
+    : '<li class="note-empty">No notes yet. Use New note to add one.</li>';
+  const left = list.filter((n) => !n.done).length;
+  const cnt = $('#notes-count');
+  if (cnt) cnt.textContent = list.length ? `${left} left` : '';
+  const clr = $('#notes-clear');
+  if (clr) clr.hidden = !list.some((n) => n.done);
 }
+
+$('#notes-clear')?.addEventListener('click', () => saveChecklist(getChecklist().filter((n) => !n.done)));
+
+// Double-click a note to rewrite it.
+$('#sd-checklist')?.addEventListener('dblclick', (e) => {
+  const li = e.target.closest('[data-note-i]');
+  if (!li || e.target.closest('[data-note-del]')) return;
+  const idx = Number(li.dataset.noteI);
+  const list = getChecklist();
+  if (!list[idx]) return;
+  const span = li.querySelector('span:nth-child(2)');
+  const inp = document.createElement('input');
+  inp.className = 'note-edit';
+  inp.maxLength = 140;
+  inp.value = list[idx].text;
+  span.replaceWith(inp);
+  inp.focus();
+  inp.select();
+  let finished = false;
+  const done = (save) => {
+    if (finished) return;
+    finished = true;
+    const v = inp.value.trim();
+    if (save && v) { list[idx].text = v; saveChecklist(list); } else renderChecklist();
+  };
+  inp.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter') done(true);
+    if (ev.key === 'Escape') { ev.stopPropagation(); done(false); }
+  });
+  inp.addEventListener('blur', () => done(true));
+});
 
 $('#sd-checklist')?.addEventListener('click', (e) => {
   const del = e.target.closest('[data-note-del]');
@@ -1476,294 +1542,80 @@ $('#note-input')?.addEventListener('keydown', (e) => {
 
 renderChecklist();
 
-$$('[data-sync-pref]').forEach((btn) => {
-  const k = `psb_sync_${btn.dataset.syncPref}`;
-  const on = localStorage.getItem(k) !== '0';
-  btn.classList.toggle('on', on);
-  btn.addEventListener('click', () => {
-    const next = !btn.classList.contains('on');
-    btn.classList.toggle('on', next);
-    localStorage.setItem(k, next ? '1' : '0');
-  });
-});
-
-// --- Remote Live UI (jsDelivr CDN) & Cloudflare Edge E2EE Sync ---
-const REMOTE_CDN = 'https://cdn.jsdelivr.net/gh/pahansathsara837-del/PS-Browser@main/remote';
-const DEFAULT_WORKER = 'https://psb-cloud-worker.vinecity.workers.dev';
-let remoteInfo = { uiVer: 'local', shieldVer: 'local', theme: '' };
-const COLOR_RE = /^#[0-9a-f]{3,8}$|^rgba?\([\d\s.,%]+\)$/i;
-
-function openCloudDrawer() {
-  if (overlay && overlay !== 'cloud') closeSections();
-  overlay = 'cloud';
-  app.classList.add('dim');
-  send({ t: 'hide' });
-  reveal($('#cloud'));
-  renderCloudState();
-}
-
-$('#cloud-btn')?.addEventListener('click', openCloudDrawer);
-$('#live-pill')?.addEventListener('click', openCloudDrawer);
-$('#cloud').addEventListener('pointerdown', (e) => { if (e.target.id === 'cloud') closeOverlay(); });
-$('#cloud [data-close]')?.addEventListener('click', closeOverlay);
-
-function applyRemoteTheme(ui) {
-  const root = document.documentElement.style;
-  const set = (k, v) => { if (typeof v === 'string' && COLOR_RE.test(v.trim())) root.setProperty(k, v.trim()); };
-  if (!ui.theme) return;
-  set('--accent', ui.theme.accent);
-  set('--accent2', ui.theme.accent2);
-  if (ui.theme.aurora) set('--glow-b', hexToRgba(ui.theme.aurora, 0.24));
-  if (ui.theme.accent) set('--glow-a', hexToRgba(ui.theme.accent, 0.2));
-  remoteInfo.theme = ui.theme.name || '';
-}
-
-function hexToRgba(hex, a) {
-  const m = /^#([0-9a-f]{6})$/i.exec(hex || '');
-  if (!m) return hex;
-  const n = parseInt(m[1], 16);
-  return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, ${a})`;
-}
-
-async function fetchRemoteConfig(manual = false) {
-  const btn = $('#check-remote-btn');
-  if (manual && btn) { btn.disabled = true; btn.textContent = 'Checking...'; }
-  try {
-    const bust = `?t=${Math.floor(Date.now() / 60000)}`;
-    const [uiRes, annRes, shieldRes] = await Promise.all([
-      fetch(`${REMOTE_CDN}/ui-config.json${bust}`),
-      fetch(`${REMOTE_CDN}/announcements.json${bust}`),
-      fetch(`${REMOTE_CDN}/shield-rules.json${bust}`),
-    ]);
-    let banner = null;
-    if (uiRes.ok) {
-      const ui = await uiRes.json();
-      remoteInfo.uiVer = ui.version || '1.0.0';
-      const seen = localStorage.getItem('psb_ui_seen');
-      const force = ui.forceTheme === true || ui.theme?.force === true;
-      if (manual || force || seen === remoteInfo.uiVer) {
-        applyRemoteTheme(ui);
-        localStorage.setItem('psb_ui_seen', remoteInfo.uiVer);
-        $('#live-pill').hidden = true;
-      } else if (seen && seen !== remoteInfo.uiVer) {
-        $('#live-pill').hidden = false;
-      } else {
-        // first run: adopt the published theme silently
-        applyRemoteTheme(ui);
-        localStorage.setItem('psb_ui_seen', remoteInfo.uiVer);
-      }
-      if (ui.startPage?.searchPlaceholder && $('#sd-input')) $('#sd-input').placeholder = ui.startPage.searchPlaceholder;
-      if (ui.banner?.enabled && ui.banner.text) banner = ui.banner;
-    }
-    if (shieldRes.ok) {
-      const sh = await shieldRes.json();
-      remoteInfo.shieldVer = sh.version || '2.4.18';
-    }
-    const bar = $('#remote-ann');
-    let shown = false;
-    if (annRes.ok && bar) {
-      const annData = await annRes.json();
-      const active = (annData.announcements || []).find((a) => a.active && localStorage.getItem(`psb_ann_dim_${a.id}`) !== '1');
-      if (active) {
-        $('#ann-badge').textContent = active.badge || 'LIVE';
-        $('#ann-text').textContent = `${active.title} — ${active.message}`;
-        const actBtn = $('#ann-act');
-        actBtn.textContent = active.actionLabel || 'Open';
-        actBtn.hidden = active.action === 'dismiss';
-        actBtn.onclick = () => {
-          if (active.action === 'open-cloud-drawer') openCloudDrawer();
-          else if (active.action === 'open-settings') send({ t: 'cmd', name: 'settings' });
-        };
-        $('#ann-close').onclick = () => {
-          localStorage.setItem(`psb_ann_dim_${active.id}`, '1');
-          bar.hidden = true;
-        };
-        shown = true;
-      }
-    }
-    if (!shown && banner && bar && localStorage.getItem('psb_banner_dim') !== banner.text) {
-      $('#ann-badge').textContent = 'LIVE';
-      $('#ann-text').textContent = banner.text;
-      $('#ann-act').hidden = true;
-      $('#ann-close').onclick = () => { localStorage.setItem('psb_banner_dim', banner.text); bar.hidden = true; };
-      shown = true;
-    }
-    if (bar) bar.hidden = !shown;
-    renderCloudState();
-    if (manual) toast(`Live UI ${/^\d/.test(remoteInfo.uiVer) ? 'v' : ''}${remoteInfo.uiVer} and Shield rules are up to date`);
-  } catch {
-    if (manual) toast('Could not reach the jsDelivr CDN. Check your connection.');
-  } finally {
-    if (btn) { btn.disabled = false; btn.textContent = 'Check for Live UI Update'; }
-  }
-}
-
-function renderCloudState() {
-  const meta = $('#remote-meta');
-  const ver = (v) => (/^\d/.test(v) ? `v${v}` : v);
-  if (meta) meta.textContent = `UI Theme Pack: ${ver(remoteInfo.uiVer)}${remoteInfo.theme ? ` (${remoteInfo.theme})` : ''} • Rules: ${ver(remoteInfo.shieldVer)}`;
-  const token = localStorage.getItem('psb_cloud_token');
-  const email = localStorage.getItem('psb_cloud_email');
-  const worker = localStorage.getItem('psb_cloud_worker') || DEFAULT_WORKER;
-  if ($('#cloud-worker') && !$('#cloud-worker').value) $('#cloud-worker').value = worker;
-  if ($('#cloud-auth-box')) $('#cloud-auth-box').hidden = Boolean(token);
-  if ($('#cloud-sync-box')) $('#cloud-sync-box').hidden = !token;
-  if (token) {
-    const last = localStorage.getItem('psb_cloud_last');
-    $('#cloud-user-name').textContent = email || 'PS Account';
-    $('#cloud-avatar').textContent = (email || 'PS').slice(0, 2).toUpperCase();
-    $('#cloud-user-meta').textContent = last ? `Synced to Cloudflare Edge • ${last}` : 'Signed in • not synced yet';
-  }
-}
-
-const b64 = (bytes) => btoa(String.fromCharCode(...bytes));
-const unb64 = (str) => Uint8Array.from(atob(str), (c) => c.charCodeAt(0));
-
-async function pbkdf2(pass, salt, iterations, usage) {
-  const enc = new TextEncoder();
-  const base = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey', 'deriveBits']);
-  return usage === 'bits'
-    ? crypto.subtle.deriveBits({ name: 'PBKDF2', salt: enc.encode(salt), iterations, hash: 'SHA-256' }, base, 256)
-    : crypto.subtle.deriveKey({ name: 'PBKDF2', salt: enc.encode(salt), iterations, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
-}
-
-// The server only ever sees a login secret derived with its own salt. The vault key
-// is derived with a different salt and never leaves this device.
-async function loginSecret(pass, email) {
-  const bits = await pbkdf2(pass, `psb-auth:${email}`, 210000, 'bits');
-  return [...new Uint8Array(bits)].map((b) => b.toString(16).padStart(2, '0')).join('');
-}
-
-const deriveSyncKey = (pass, email) => pbkdf2(pass, `psb-e2ee:${email}`, 100000, 'key');
-
-async function encryptVault(obj, pass, email) {
-  const key = await deriveSyncKey(pass, email);
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(obj)));
-  return { iv: b64(iv), ciphertext: b64(new Uint8Array(ct)) };
-}
-
-async function decryptVault(ciphertextB64, ivB64, pass, email) {
-  const key = await deriveSyncKey(pass, email);
-  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(ivB64) }, key, unb64(ciphertextB64));
-  return JSON.parse(new TextDecoder().decode(pt));
-}
-
-async function cloudAuth(endpoint) {
-  const worker = ($('#cloud-worker').value || '').trim().replace(/\/$/, '');
-  const email = ($('#cloud-email').value || '').trim().toLowerCase();
-  const password = $('#cloud-pass').value || '';
-  const status = $('#cloud-status');
-  if (!/^https:\/\//i.test(worker) || !email || password.length < 8) {
-    status.textContent = 'Enter an https Worker URL, your email and a password of 8 or more characters.';
-    return;
-  }
-  localStorage.setItem('psb_cloud_worker', worker);
-  status.textContent = 'Connecting to Cloudflare Edge...';
-  try {
-    const res = await fetch(`${worker}${endpoint}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password: await loginSecret(password, email) }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      status.textContent = data.error || 'Sign-in failed';
-      return;
-    }
-    localStorage.setItem('psb_cloud_token', data.token);
-    localStorage.setItem('psb_cloud_email', email);
-    sessionStorage.setItem('psb_cloud_pass', password);
-    $('#cloud-pass').value = '';
-    status.textContent = 'Not signed in';
-    renderCloudState();
-    toast('Signed in to PS Cloud');
-  } catch (e) {
-    status.textContent = `Network error: ${e.message}`;
-  }
-}
-
-const syncOn = (k) => localStorage.getItem(`psb_sync_${k}`) !== '0';
-
-$('#check-remote-btn')?.addEventListener('click', () => fetchRemoteConfig(true));
-$('#cloud-login')?.addEventListener('click', () => cloudAuth('/api/auth/login'));
-$('#cloud-register')?.addEventListener('click', () => cloudAuth('/api/auth/register'));
-$('#cloud-logout')?.addEventListener('click', () => {
-  localStorage.removeItem('psb_cloud_token');
-  localStorage.removeItem('psb_cloud_last');
-  sessionStorage.removeItem('psb_cloud_pass');
-  renderCloudState();
-});
-
-function cloudCreds() {
-  const worker = localStorage.getItem('psb_cloud_worker') || DEFAULT_WORKER;
-  const token = localStorage.getItem('psb_cloud_token');
-  const email = localStorage.getItem('psb_cloud_email');
-  const pass = sessionStorage.getItem('psb_cloud_pass');
-  if (worker && token && email && !pass) {
-    // The password only lives for this session. Ask again instead of failing silently.
-    localStorage.removeItem('psb_cloud_token');
-    renderCloudState();
-    toast('Sign in again to unlock your encrypted vault');
-    return null;
-  }
-  return worker && token && pass ? { worker, token, email, pass } : null;
-}
-
-$('#cloud-push')?.addEventListener('click', async () => {
-  const c = cloudCreds();
-  if (!c) return;
-  const s = state.settings;
-  const payload = {};
-  if (syncOn('bookmarks')) payload.bookmarks = s.bookmarks || [];
-  if (syncOn('notes')) payload.notes = s.notes || '';
-  if (syncOn('workspaces')) payload.workspaces = s.workspaces || [];
-  if (syncOn('shortcuts')) payload.shortcuts = s.shortcuts || [];
-  try {
-    const enc = await encryptVault(payload, c.pass, c.email);
-    const res = await fetch(`${c.worker}/api/sync/vault`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${c.token}` },
-      body: JSON.stringify(enc),
-    });
-    if (!res.ok) throw new Error(String(res.status));
-    localStorage.setItem('psb_cloud_last', new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
-    renderCloudState();
-    toast('Synced. Your vault is encrypted on this device before it uploads.');
-  } catch {
-    toast('Sync failed. Check your connection and try again.');
-  }
-});
-
-$('#cloud-pull')?.addEventListener('click', async () => {
-  const c = cloudCreds();
-  if (!c) return;
-  try {
-    const res = await fetch(`${c.worker}/api/sync/vault`, { headers: { Authorization: `Bearer ${c.token}` } });
-    const data = await res.json();
-    if (!data.vault) return toast('No cloud backup yet. Choose Sync now first.');
-    const dec = await decryptVault(data.vault.ciphertext, data.vault.iv, c.pass, c.email);
-    const sets = [];
-    if (syncOn('notes') && typeof dec.notes === 'string') sets.push(['notes', dec.notes]);
-    if (syncOn('shortcuts') && Array.isArray(dec.shortcuts)) sets.push(['shortcuts', dec.shortcuts.slice(0, 6)]);
-    if (syncOn('bookmarks') && Array.isArray(dec.bookmarks)) sets.push(['bookmarks', dec.bookmarks]);
-    if (syncOn('workspaces') && Array.isArray(dec.workspaces) && dec.workspaces.length) sets.push(['workspaces', dec.workspaces]);
-    for (const [key, value] of sets) {
-      state.settings[key] = value;
-      send({ t: 'set', key, value });
-    }
-    render();
-    localStorage.setItem('psb_cloud_last', new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
-    renderCloudState();
-    toast('Restored from your encrypted cloud vault');
-  } catch {
-    toast('Could not decrypt the vault. Check your password.');
-  }
-});
-
 requestAnimationFrame(() => {
   app.classList.remove('booting');
   send({ t: 'ready' });
   reportLayout();
-  fetchRemoteConfig(false);
 });
+
+
+// --- Keyboard shortcuts reference (rendered into Settings) ---
+const KEYS = [
+  ['New tab', 'Ctrl+T'], ['Close tab', 'Ctrl+W'], ['Reopen closed tab', 'Ctrl+Shift+T'],
+  ['Next / previous tab', 'Ctrl+Tab'], ['Jump to tab 1 to 8', 'Ctrl+1'], ['Last tab', 'Ctrl+9'],
+  ['Command bar', 'Ctrl+K'], ['Address bar', 'Ctrl+L'], ['Reload', 'Ctrl+R'], ['Back / forward', 'Alt+←'],
+  ['Bookmark page', 'Ctrl+D'], ['History', 'Ctrl+H'], ['Downloads', 'Ctrl+J'], ['Passwords', 'Ctrl+Shift+L'],
+  ['Private tab', 'Ctrl+Shift+N'], ['Duplicate tab', 'Ctrl+Shift+D'],
+  ['Toggle tab layout', 'Ctrl+Shift+S'], ['Hide tab panel', 'Ctrl+B'], ['Reader mode', 'F9'],
+  ['Zoom in / out / reset', 'Ctrl++'], ['Screenshot', 'Ctrl+Shift+X'], ['Picture-in-picture', 'Ctrl+Shift+P'],
+  ['Settings', 'Ctrl+,'], ['DevTools', 'F12'],
+];
+$('#keys-list').innerHTML = KEYS.map(([n, k]) => `<div><dt>${esc(n)}</dt><dd>${(k === 'Ctrl++' ? ['Ctrl', '+'] : k.split('+')).map((x) => `<kbd>${esc(x)}</kbd>`).join('')}</dd></div>`).join('');
+CMD_ACTIONS.push({ title: 'Keyboard shortcuts', sub: 'Reference', icon: 'gear', run: () => { send({ t: 'cmd', name: 'settings' }); setTimeout(() => $('#keys-h')?.scrollIntoView({ block: 'start' }), 450); } });
+
+// --- Backup: copy / restore through the clipboard ---
+const BACKUP_KEYS = ['shortcuts', 'notes', 'bookmarks'];
+$('#backup-copy')?.addEventListener('click', async () => {
+  const data = { psb: 1, at: new Date().toISOString(), prefs };
+  for (const k of BACKUP_KEYS) data[k] = state.settings[k] ?? null;
+  try { await navigator.clipboard.writeText(JSON.stringify(data)); toast('Backup copied to the clipboard'); } catch { toast('Could not copy the backup'); }
+});
+$('#backup-restore')?.addEventListener('click', async () => {
+  let data;
+  try { data = JSON.parse(await navigator.clipboard.readText()); } catch { return toast('The clipboard does not hold a PS Browser backup'); }
+  if (!data || data.psb !== 1) return toast('The clipboard does not hold a PS Browser backup');
+  let n = 0;
+  for (const k of BACKUP_KEYS) {
+    if (data[k] == null) continue;
+    state.settings[k] = data[k];
+    send({ t: 'set', key: k, value: data[k] });
+    n++;
+  }
+  if (data.prefs && typeof data.prefs === 'object') { prefs = { ...PREF_DEFAULTS, ...data.prefs }; setPref('name', String(prefs.name || '').slice(0, 24)); }
+  renderChecklist();
+  toast(n ? 'Backup restored' : 'Nothing to restore');
+});
+
+
+// --- Extensions (WebView2 browser extensions, managed natively) ---
+let extItems = null;
+function renderExtensions() {
+  const box = $('#ext-list');
+  if (!box) return;
+  if (extItems === null) { box.innerHTML = '<p class="note">Loading…</p>'; return; }
+  box.innerHTML = extItems.length
+    ? extItems.map((x) => `<div class="ext-item${x.enabled ? '' : ' off'}"><span class="ext-ico">${esc((x.name || '?').trim()[0] || '?').toUpperCase()}</span><span class="ext-name"><b>${esc(x.name || x.id)}</b><i>${x.enabled ? 'On' : 'Off'}</i></span><button class="toggle${x.enabled ? ' on' : ''}" data-ext-on="${esc(x.id)}" title="${x.enabled ? 'Turn off' : 'Turn on'}"></button><button class="ib" data-ext-del="${esc(x.id)}" title="Remove extension">${svg('x')}</button></div>`).join('')
+    : '<p class="note">No extensions yet.</p>';
+  const b = $('#ext-btn');
+  if (b) b.dataset.count = String(extItems.filter((x) => x.enabled).length || '');
+}
+$('#ext-list')?.addEventListener('click', (e) => {
+  const on = e.target.closest('[data-ext-on]');
+  const del = e.target.closest('[data-ext-del]');
+  if (on) send({ t: 'ext', op: 'enable', id: on.dataset.extOn, on: !on.classList.contains('on') });
+  if (del) send({ t: 'ext', op: 'remove', id: del.dataset.extDel });
+});
+$('#ext-add')?.addEventListener('click', () => send({ t: 'ext', op: 'add' }));
+$('#ext-btn')?.addEventListener('click', () => {
+  send({ t: 'cmd', name: 'settings' });
+  setTimeout(() => $('#ext-h')?.scrollIntoView({ block: 'start' }), 450);
+});
+host?.addEventListener('message', (e) => {
+  const m = e.data;
+  if (m && m.t === 'extensions') {
+    extItems = Array.isArray(m.items) ? m.items : [];
+    if (m.unavailable) $('#ext-list').innerHTML = '<p class="note">Extensions are not available in this build of WebView2.</p>';
+    else renderExtensions();
+  }
+});
+send({ t: 'ext', op: 'list' });

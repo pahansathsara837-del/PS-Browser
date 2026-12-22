@@ -1,0 +1,30 @@
+{
+  "version": "2.4.18",
+  "updatedAt": "2026-12-21T00:00:00Z",
+  "trackerDomains": [
+    "doubleclick.net",
+    "googlesyndication.com",
+    "google-analytics.com",
+    "googletagmanager.com",
+    "connect.facebook.net",
+    "analytics.tiktok.com",
+    "ads.twitter.com",
+    "scorecardresearch.com",
+    "quantserve.com",
+    "taboola.com",
+    "outbrain.com",
+    "criteo.com",
+    "hotjar.com",
+    "mixpanel.com",
+    "segment.io",
+    "clarity.ms"
+  ],
+  "cosmeticSelectors": [
+    "[id*='cookie-banner']",
+    "[class*='cookie-consent']",
+    "[id*='onetrust-banner']",
+    ".ad-slot",
+    ".sponsored-card",
+    "ins.adsbygoogle"
+  ]
+}

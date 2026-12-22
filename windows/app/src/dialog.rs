@@ -76,3 +76,20 @@ pub fn save(
     };
     run().map_err(|e| log!("save dialog: {e}")).ok()
 }
+
+/// Folder picker. None when the person cancels.
+pub fn pick_folder(owner: HWND, title: &str) -> Option<PathBuf> {
+    let run = || -> windows::core::Result<PathBuf> {
+        unsafe {
+            let d: IFileOpenDialog = CoCreateInstance(&FileOpenDialog, None, CLSCTX_INPROC_SERVER)?;
+            let base: IFileDialog = d.cast()?;
+            base.SetTitle(&HSTRING::from(title))?;
+            base.SetOptions(
+                base.GetOptions()? | FOS_PICKFOLDERS | FOS_FORCEFILESYSTEM | FOS_NOCHANGEDIR,
+            )?;
+            base.Show(Some(owner))?;
+            path_of(&base)
+        }
+    };
+    run().map_err(|e| log!("folder dialog: {e}")).ok()
+}

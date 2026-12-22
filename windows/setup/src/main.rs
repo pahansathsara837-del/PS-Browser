@@ -17,6 +17,7 @@ mod win {
         AdjustWindowRectExForDpi, DPI_AWARENESS_CONTEXT_SYSTEM_AWARE, GetDpiForSystem,
         SetProcessDpiAwarenessContext,
     };
+    use windows::Win32::UI::Input::KeyboardAndMouse::{VK_ESCAPE, VK_RETURN};
     use windows::Win32::UI::Shell::{
         FOS_FORCEFILESYSTEM, FOS_PICKFOLDERS, FileOpenDialog, IFileDialog, IFileOpenDialog,
         IShellLinkW, SIGDN_FILESYSPATH, ShellLink,
@@ -858,12 +859,22 @@ mod win {
                 ui.checks[3],
             )
         });
-        if dir.as_os_str().is_empty() {
+        if !dir.is_absolute() || dir.parent().is_none() || dir.file_name().is_none() {
             UI.with(|u| {
                 if let Some(ui) = u.borrow_mut().as_mut() {
                     ui.installing = false;
                 }
             });
+            unsafe {
+                MessageBoxW(
+                    Some(hwnd),
+                    &hs(
+                        "Choose a full folder path, for example C:\\Users\\you\\AppData\\Local\\Programs\\PSBrowser",
+                    ),
+                    &hs("PS Browser Setup"),
+                    MB_OK | MB_ICONINFORMATION,
+                );
+            }
             return;
         }
         set_step(3);
@@ -1046,6 +1057,15 @@ mod win {
                     }
                     LRESULT(0)
                 }
+                WM_CLOSE => {
+                    // Never abandon a half-written install.
+                    let busy = UI.with(|u| u.borrow().as_ref().is_some_and(|ui| ui.installing));
+                    if busy {
+                        LRESULT(0)
+                    } else {
+                        DefWindowProcW(hwnd, msg, wparam, lparam)
+                    }
+                }
                 WM_RUN_INSTALL => {
                     start_install();
                     LRESULT(0)
@@ -1198,6 +1218,18 @@ mod win {
 
             let mut msg = MSG::default();
             while GetMessageW(&mut msg, None, 0, 0).as_bool() {
+                if msg.message == WM_KEYDOWN {
+                    let step = UI.with(|u| u.borrow().as_ref().map_or(0, |ui| ui.step));
+                    let key = msg.wParam.0 as u16;
+                    if key == VK_RETURN.0 && (step == 1 || step == 2) {
+                        click(hwnd, H_PRIMARY);
+                        continue;
+                    }
+                    if key == VK_ESCAPE.0 && step != 3 {
+                        click(hwnd, H_CANCEL);
+                        continue;
+                    }
+                }
                 let _ = TranslateMessage(&msg);
                 DispatchMessageW(&msg);
             }

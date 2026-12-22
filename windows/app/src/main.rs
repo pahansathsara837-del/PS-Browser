@@ -10,6 +10,7 @@ mod clipboard;
 mod credentials;
 #[cfg(windows)]
 mod dialog;
+mod extensions;
 #[cfg(windows)]
 mod hello;
 #[cfg(windows)]

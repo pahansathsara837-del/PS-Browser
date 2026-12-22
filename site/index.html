@@ -1,209 +1,124 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>PS Browser Premium — Fast. Private. Beautifully Yours.</title>
-  <meta name="description" content="PS Browser Premium: Crimson-Violet Aurora browser for Windows & Android with Privacy Shield, ML-KEM-768 Post-Quantum Cryptography, Workspaces, and Cloudflare E2EE Sync." />
-  <meta name="theme-color" content="#09090F" />
-  <meta property="og:title" content="PS Browser Premium" />
-  <meta property="og:description" content="Fast. Private. Beautifully Yours. Built with Rust, WebView2, and Post-Quantum Security." />
-  <meta property="og:type" content="website" />
-  <meta property="og:image" content="assets/og.jpg" />
-  <link rel="icon" type="image/png" href="assets/favicon.png" />
-  <link rel="stylesheet" href="style.css" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PS Browser: a small, fast, quiet browser for Windows and Android</title>
+<meta name="description" content="PS Browser is a small, fast web browser for Windows and Android with built-in tracker blocking, extensions, Bitwarden, three tab layouts, no account and no telemetry.">
+<meta name="theme-color" content="#0a0910">
+<meta property="og:title" content="PS Browser">
+<meta property="og:description" content="A small, fast, quiet web browser for Windows and Android. Free and open source.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pahansathsara837-del.github.io/PS-Browser/">
+<meta property="og:image" content="https://pahansathsara837-del.github.io/PS-Browser/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="preload" as="image" href="assets/shots/vert.webp">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="aurora-backdrop" aria-hidden="true">
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-    <div class="grid-mesh"></div>
+<div class="backdrop"></div>
+<header class="nav">
+  <a class="brand" href="#top"><span class="mark"></span>PS Browser</a>
+  <nav aria-label="Main">
+    <a href="#features">Features</a><a href="#extensions">Extensions</a><a href="#android">Android</a><a href="#keys">Shortcuts</a>
+    <a class="gh-pill" href="https://github.com/pahansathsara837-del/PS-Browser" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none"><path d="M12 .5a11.5 11.5 0 00-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 015.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.18 1.83 1.18 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0012 .5z"/></svg><span>Star</span><span class="pill-count" data-stars>-</span></a>
+  </nav>
+</header>
+<main id="top">
+<div class="wrap hero">
+  <h1>A browser that stays <span class="grad">out of your way</span></h1>
+  <p class="lede">PS Browser is a small, fast browser for Windows and Android. Trackers are blocked, passwords stay with you, and there is no account to make.</p>
+  <div class="cta">
+    <a class="btn primary large" data-download href="https://github.com/pahansathsara837-del/PS-Browser/releases/latest/download/PSBrowser-Setup.exe"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none"><path d="M3 5.5l8-1.1v7.1H3zM12 4.3l9-1.3v8.5h-9zM3 12.5h8v7.1l-8-1.1zM12 12.5h9V21l-9-1.3z"/></svg><span>Download for Windows</span><span class="meta" data-size></span></a>
+    <a class="btn large" data-download-apk href="https://github.com/pahansathsara837-del/PS-Browser/releases/latest/download/psb-android.apk">Get the Android APK</a>
   </div>
-
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="#top">
-        <img src="assets/icon-256.png" alt="PS Browser Logo" class="brand-img" />
-        <span>PS Browser</span>
-        <span class="pro-tag">PREMIUM</span>
-      </a>
-      <nav class="nav-links">
-        <a href="#features">Features</a>
-        <a href="#security">Privacy &amp; PQC</a>
-        <a href="#download">Download</a>
-        <a href="#faq">FAQ</a>
-        <a href="admin/index.html" class="nav-admin">Cloud Console</a>
-      </nav>
-      <a class="gh-btn" href="https://github.com/pahansathsara837-del/PS-Browser" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" class="ico"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7c-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>
-        <span>GitHub</span>
-        <span class="star-pill" data-stars>—</span>
-      </a>
+  <p class="fine"><span data-version>Free and open source</span> <span data-platform hidden>&middot; Windows 10 or 11, x64</span></p>
+  <div class="stage" data-tilt>
+    <div class="window" data-shots>
+      <img data-layout="Vertical" class="on" src="assets/shots/vert.webp" width="1600" height="1000" alt="PS Browser with the vertical tab panel on the left">
+      <img data-layout="Top" src="assets/shots/top.webp" width="1600" height="1000" alt="PS Browser with tabs along the top" loading="lazy">
+      <img data-layout="Compact" src="assets/shots/compact.webp" width="1600" height="1000" alt="PS Browser with the compact icon rail" loading="lazy">
+      <img data-layout="Light" src="assets/shots/light.webp" width="1600" height="1000" alt="PS Browser in the light theme" loading="lazy">
     </div>
-  </header>
-
-  <main id="top">
-    <section class="hero container">
-      <div class="hero-badge">
-        <span class="pulse-dot"></span>
-        <span data-version>v0.2.0 • Premium Edition</span>
-        <span class="sep">·</span>
-        <span>Windows 10/11 &amp; Android</span>
-      </div>
-      <h1>Fast. Private.<br><span class="grad-text">Beautifully Yours.</span></h1>
-      <p class="hero-sub">
-        A commercial-grade, lightweight browser crafted with Rust &amp; WebView2. Featuring the Crimson-Violet Aurora workspace shell, real-time Privacy Shield, Post-Quantum <code>ML-KEM-768</code> cryptography, and optional Cloudflare E2EE Sync.
-      </p>
-      <div class="hero-ctas">
-        <a class="btn-primary" data-download href="https://github.com/pahansathsara837-del/PS-Browser/releases/latest/download/PSBrowser-Setup.exe">
-          <span>Install for Windows</span>
-          <small data-size>PSBrowser-Setup.exe</small>
-        </a>
-        <a class="btn-secondary" data-download-apk href="https://github.com/pahansathsara837-del/PS-Browser/releases/latest/download/psb-android.apk">
-          <span>Download Android APK</span>
-          <small data-apk-size>psb-android.apk</small>
-        </a>
-      </div>
-
-      <div class="showcase-wrap">
-        <div class="showcase-tabs" role="tablist">
-          <button class="sc-tab active" data-shot="assets/hero-showcase.jpg">Aurora Showcase</button>
-          <button class="sc-tab" data-shot="assets/cloud-shield.jpg">Post-Quantum Shield</button>
-          <button class="sc-tab" data-shot="assets/shots/top.webp">Top Tabs</button>
-          <button class="sc-tab" data-shot="assets/shots/vertical.webp">Vertical Dock</button>
-          <button class="sc-tab" data-shot="assets/shots/command.webp">Command Bar</button>
-          <button class="sc-tab" data-shot="assets/shots/settings.webp">Settings</button>
-        </div>
-        <div class="showcase-frame">
-          <img id="showcase-img" src="assets/hero-showcase.jpg" alt="PS Browser Premium Showcase" />
-        </div>
-      </div>
-    </section>
-
-    <section id="features" class="section container">
-      <div class="sec-head">
-        <span class="eyebrow">DESIGNED FOR FOCUS</span>
-        <h2>Everything you need.<br><span class="grad-text">Zero bloatware.</span></h2>
-      </div>
-
-      <div class="bento-grid">
-        <article class="bento-card span-2">
-          <div class="card-tag">WORKSPACE SHELL</div>
-          <h3>Workspaces &amp; Dual Tab Layouts</h3>
-          <p>Separate Personal, Work, and Dev sessions in one click. Switch smoothly between Horizontal Top Tabs, Vertical Sidebar Tabs, and Compact mode — with intelligent background tab sleeping.</p>
-        </article>
-        <article class="bento-card">
-          <div class="card-tag">PRIVACY SHIELD</div>
-          <h3>Real-Time Tracker Blocking</h3>
-          <p>Blocks third-party trackers, strips UTM/fbclid parameters, enforces HTTPS-first, hides ad slots, and auto-rejects cookie banners.</p>
-        </article>
-        <article class="bento-card">
-          <div class="card-tag">BENTO HOME</div>
-          <h3>Speed Dial &amp; Quick Notes</h3>
-          <p>24h live clock, customizable 6-slot Speed Dial with auto-fetched favicons, interactive checklist Quick Notes, and 9 built-in themes.</p>
-        </article>
-        <article class="bento-card">
-          <div class="card-tag">VAULT</div>
-          <h3>Credential Manager &amp; Bitwarden</h3>
-          <p>Encrypted local storage via Windows Credential Manager + Windows Hello unlock, plus native Bitwarden vault support and 18-char password generator.</p>
-        </article>
-        <article class="bento-card">
-          <div class="card-tag">CLOUD &amp; CDN</div>
-          <h3>Live Remote Config</h3>
-          <p>Push daily UI theme tokens, announcements, and shield rules via GitHub + jsDelivr CDN without reinstalling — plus optional Cloudflare E2EE sync.</p>
-        </article>
-      </div>
-    </section>
-
-    <section id="security" class="section container">
-      <div class="security-split">
-        <div class="sec-copy">
-          <span class="eyebrow">ZERO-KNOWLEDGE &amp; PQC</span>
-          <h2>Post-Quantum Security<br><span class="grad-text">built into the core.</span></h2>
-          <p>PS Browser pairs hybrid <strong>ML-KEM-768 + X25519</strong> key encapsulation with <strong>AES-256-GCM</strong> client-side encryption for optional Cloudflare D1 vault sync.</p>
-          <ul class="sec-list">
-            <li><span class="check">✓</span> Client-derived PBKDF2-SHA256 (100,000 iterations) keys never leave your device</li>
-            <li><span class="check">✓</span> Safe JSON-only remote UI updates — zero arbitrary remote script execution</li>
-            <li><span class="check">✓</span> Android app hardened with <code>FLAG_SECURE</code> on private tabs</li>
-          </ul>
-          <a class="btn-secondary" href="admin/index.html">Open Cloud Control Panel →</a>
-        </div>
-        <div class="sec-visual">
-          <img src="assets/cloud-shield.jpg" alt="PS Browser Post-Quantum Security" />
-        </div>
-      </div>
-    </section>
-
-    <section id="download" class="section container">
-      <div class="sec-head">
-        <span class="eyebrow">READY TO SWITCH?</span>
-        <h2>Get PS Browser <span class="grad-text">Premium</span></h2>
-      </div>
-      <div class="dl-grid">
-        <div class="dl-card featured">
-          <div class="dl-os">Windows 10 / 11 (x64)</div>
-          <h3>Fluent 3-Step Installer</h3>
-          <p>Custom install path, desktop shortcut, and default browser registration.</p>
-          <a class="btn-primary full" data-download href="https://github.com/pahansathsara837-del/PS-Browser/releases/latest/download/PSBrowser-Setup.exe">Download PSBrowser-Setup.exe</a>
-          <div class="sha">SHA-256: <code>EE8DAEA3...06E0DEA</code></div>
-        </div>
-        <div class="dl-card">
-          <div class="dl-os">Windows Portable</div>
-          <h3>Standalone Binary</h3>
-          <p>Run directly from any folder or USB drive with zero system changes.</p>
-          <a class="btn-secondary full" href="https://github.com/pahansathsara837-del/PS-Browser/releases/latest/download/psb.exe">Download psb.exe</a>
-          <div class="sha">SHA-256: <code>684404EF...365D186A1</code></div>
-        </div>
-        <div class="dl-card">
-          <div class="dl-os">Android 8.0+</div>
-          <h3>Mobile Companion APK</h3>
-          <p>Shared Privacy Shield rules, jsDelivr live themes, and hardened WebView.</p>
-          <a class="btn-secondary full" data-download-apk href="https://github.com/pahansathsara837-del/PS-Browser/releases/latest/download/psb-android.apk">Download psb-android.apk</a>
-          <div class="sha">Signed Release APK</div>
-        </div>
-      </div>
-    </section>
-
-    <section id="faq" class="section container">
-      <div class="sec-head">
-        <span class="eyebrow">QUESTIONS &amp; ARCHITECTURE</span>
-        <h2>Frequently Asked <span class="grad-text">Questions</span></h2>
-      </div>
-      <div class="faq-list">
-        <details open>
-          <summary>How do daily Live UI &amp; Shield updates work without reinstalling?</summary>
-          <p>PS Browser pulls validated JSON manifests (<code>ui-config.json</code>, <code>announcements.json</code>, <code>shield-rules.json</code>) from GitHub via jsDelivr Global CDN. Only CSS variables, banners, and tracker rules are applied — no remote code execution is allowed.</p>
-        </details>
-        <details>
-          <summary>Is Cloud Sync mandatory?</summary>
-          <p>No. PS Browser works 100% offline with zero accounts. If you opt in to PS Cloud Sync, your bookmarks, Quick Notes, and Speed Dial are encrypted on your device before syncing to Cloudflare D1.</p>
-        </details>
-        <details>
-          <summary>What engines power PS Browser on Windows and Android?</summary>
-          <p>Windows uses a native Rust shell paired with Microsoft Edge WebView2 for fast, standards-compliant rendering. Android uses a native Kotlin shell with hardened WebView settings and shared privacy lists.</p>
-        </details>
-      </div>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <div class="container footer-inner">
-      <div class="footer-brand">
-        <img src="assets/icon-256.png" alt="PS" />
-        <div>
-          <strong>PS Browser Premium</strong>
-          <span>Fast. Private. Beautifully Yours.</span>
-        </div>
-      </div>
-      <div class="footer-links">
-        <a href="admin/index.html">Cloud Control Panel</a>
-        <a href="https://github.com/pahansathsara837-del/PS-Browser" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://github.com/pahansathsara837-del/PS-Browser/releases" target="_blank" rel="noopener">Releases</a>
-        <a href="https://psb-cloud-worker.vinecity.workers.dev/api/health" target="_blank" rel="noopener">Worker Status</a>
-      </div>
+    <div class="switch" role="tablist" aria-label="Browser layout">
+      <span class="thumb"></span>
+      <button role="tab" data-pick="Vertical" aria-selected="true">Vertical</button>
+      <button role="tab" data-pick="Top" aria-selected="false">Top</button>
+      <button role="tab" data-pick="Compact" aria-selected="false">Compact</button>
+      <button role="tab" data-pick="Light" aria-selected="false">Light</button>
     </div>
-  </footer>
+  </div>
+</div>
 
-  <script src="main.js"></script>
+<section id="features"><div class="wrap">
+  <div class="head center reveal"><h2>Everything a browser needs, and not much else</h2><p>One small exe built on the WebView2 engine already in Windows. No second copy of Chromium, no background services.</p></div>
+  <div class="cards"><article class="card reveal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 9h18M8 5v4"/></svg><h3>Three tab layouts</h3><p>Vertical panel, top strip or compact rail. Switch with Ctrl+Shift+S.</p></article><article class="card reveal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg><h3>Shield built in</h3><p>Blocks trackers and ads, upgrades links to HTTPS and strips tracking parameters.</p></article><article class="card reveal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4a2 2 0 014 0v2h4v4h-2a2 2 0 100 4h2v4h-4v-2a2 2 0 10-4 0v2H6v-4h2a2 2 0 100-4H6V6h4z"/></svg><h3>Extensions</h3><p>Load any unpacked Chromium extension from a folder, then turn it on or off in Settings.</p></article><article class="card reveal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><h3>Passwords</h3><p>Bitwarden autofill and a local vault, with nothing sent anywhere.</p></article><article class="card reveal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8l4 4-4 4M12 17h7"/></svg><h3>Command bar</h3><p>Ctrl+K opens tabs, history, bookmarks, settings and search in one place.</p></article><article class="card reveal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg><h3>Start page notes</h3><p>Shortcuts, recent sites and a small checklist, all stored on your device.</p></article><article class="card reveal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/></svg><h3>Dark, light or system</h3><p>Follows Windows or stays put. The accent is yours to change.</p></article><article class="card reveal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a2 2 0 012 2v13a2 2 0 00-2-2H4zM20 5h-6a2 2 0 00-2 2v13a2 2 0 012-2h6z"/></svg><h3>Reader mode</h3><p>F9 strips a page down to text and images.</p></article></div>
+</div></section>
+
+<section id="extensions"><div class="wrap split">
+  <div class="copy reveal">
+    <h2>Bring your own extensions</h2>
+    <p>Add the tools you already use. Point PS Browser at an unpacked extension folder and it loads straight away.</p>
+    <ul class="points"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span><b>Open the puzzle icon</b> in the top bar to jump to your extensions.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span><b>Load unpacked</b> and pick a folder that contains manifest.json.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span><b>Switch off or remove</b> any extension in Settings, one at a time.</span></li></ul>
+  </div>
+  <figure class="frame reveal"><img src="assets/shots/settings.webp" width="1600" height="1000" alt="The Extensions section in PS Browser settings" loading="lazy"></figure>
+</div></section>
+
+<section><div class="wrap split flip">
+  <div class="copy reveal">
+    <h2>A start page that is useful</h2>
+    <p>Your shortcuts, the sites you visited recently and a small notes checklist, with a search bar that uses the engine you choose.</p>
+    <ul class="points"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span><b>Nothing preloaded.</b> Add the shortcuts you want and nothing else.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span><b>Everything stays local.</b> Notes and shortcuts never leave your device.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span><b>Back up in one click</b> by copying your data and restoring it anywhere.</span></li></ul>
+  </div>
+  <figure class="frame reveal"><img src="assets/shots/start.webp" width="1600" height="1000" alt="The PS Browser start page" loading="lazy"></figure>
+</div></section>
+
+<section id="android"><div class="wrap">
+  <div class="android reveal">
+    <div class="copy">
+      <h2>The same quiet browser on Android</h2>
+      <p>Tracker blocking, private tabs, find in page and desktop sites, in a bottom toolbar that is easy to reach with one hand.</p>
+      <ul class="points"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span><b>Shield sheet</b> shows what was blocked and lets you pause a site.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span><b>Private tabs</b> keep no cookies or history.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span><b>Bookmarks and downloads</b> with the options you expect.</span></li></ul>
+      <div class="cta" style="justify-content:flex-start"><a class="btn primary" data-download-apk href="https://github.com/pahansathsara837-del/PS-Browser/releases/latest/download/psb-android.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg><span>Download APK</span><span class="meta" data-apk-size></span></a></div>
+    </div>
+    <div class="phone"><img src="assets/shots/phone.webp" width="600" height="1300" alt="PS Browser start page on Android" loading="lazy"></div>
+  </div>
+</div></section>
+
+<section id="keys"><div class="wrap">
+  <div class="head reveal"><h2>Made for the keyboard</h2><p>Press <kbd>Ctrl</kbd><kbd>K</kbd> to find anything. These are the ones people use most.</p></div>
+  <dl class="keygrid reveal"><div><dt><kbd>Ctrl</kbd><kbd>K</kbd></dt><dd>Command bar</dd></div><div><dt><kbd>Ctrl</kbd><kbd>T</kbd></dt><dd>New tab</dd></div><div><dt><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>T</kbd></dt><dd>Reopen closed tab</dd></div><div><dt><kbd>Ctrl</kbd><kbd>L</kbd></dt><dd>Address bar</dd></div><div><dt><kbd>Ctrl</kbd><kbd>D</kbd></dt><dd>Bookmark page</dd></div><div><dt><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>S</kbd></dt><dd>Toggle tab layout</dd></div><div><dt><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>N</kbd></dt><dd>Private tab</dd></div><div><dt><kbd>F9</kbd></dt><dd>Reader mode</dd></div><div><dt><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>X</kbd></dt><dd>Screenshot</dd></div><div><dt><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>P</kbd></dt><dd>Picture-in-picture</dd></div><div><dt><kbd>Ctrl</kbd><kbd>B</kbd></dt><dd>Hide tab panel</dd></div><div><dt><kbd>Ctrl</kbd><kbd>,</kbd></dt><dd>Settings</dd></div></dl>
+</div></section>
+
+<section id="download"><div class="wrap download">
+  <span class="mark big"></span>
+  <h2>Try PS Browser</h2>
+  <p class="lede">Free, open source and about the size of a photo.</p>
+  <div class="cta">
+    <a class="btn primary large" data-download href="https://github.com/pahansathsara837-del/PS-Browser/releases/latest/download/PSBrowser-Setup.exe"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none"><path d="M3 5.5l8-1.1v7.1H3zM12 4.3l9-1.3v8.5h-9zM3 12.5h8v7.1l-8-1.1zM12 12.5h9V21l-9-1.3z"/></svg><span>Download for Windows</span><span class="meta" data-size></span></a>
+    <a class="btn large" data-download-apk href="https://github.com/pahansathsara837-del/PS-Browser/releases/latest/download/psb-android.apk">Android APK</a>
+  </div>
+  <ul class="facts">
+    <li>Version<b data-version-plain>latest</b></li><li>Released<b data-date>-</b></li><li>Downloads<b data-downloads>-</b></li>
+  </ul>
+  <p class="fine" style="margin-top:28px">The exe is not code-signed yet, so SmartScreen may warn on first run: choose <b>More info</b>, then <b>Run anyway</b>. Every release lists SHA-256 hashes in <a data-sums href="https://github.com/pahansathsara837-del/PS-Browser/releases/latest">SHA256SUMS</a>. <a href="https://github.com/pahansathsara837-del/PS-Browser/releases" rel="noopener">All releases</a></p>
+  <div class="repo">
+    <div><h3>Open source on GitHub</h3><p data-desc>Read the code, report a bug or send a fix.</p></div>
+    <div class="repo-stats"><span><b data-stars>-</b> stars</span><span><b data-forks>-</b> forks</span></div>
+    <a class="btn" href="https://github.com/pahansathsara837-del/PS-Browser" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:currentColor;stroke:none"><path d="M12 .5a11.5 11.5 0 00-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 015.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.18 1.83 1.18 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0012 .5z"/></svg><span>View repository</span></a>
+  </div>
+</div></section>
+</main>
+<footer class="foot">
+  <span class="credit"><span class="mark small"></span>PS Browser, MIT licensed</span>
+  <span class="links">
+    <a href="https://github.com/pahansathsara837-del/PS-Browser" rel="noopener">Source</a>
+    <a href="https://github.com/pahansathsara837-del/PS-Browser/blob/main/docs/PRIVACY.md" rel="noopener">Privacy</a>
+    <a href="https://github.com/pahansathsara837-del/PS-Browser/blob/main/SECURITY.md" rel="noopener">Security</a>
+    <a href="https://github.com/pahansathsara837-del/PS-Browser/blob/main/LICENSE" rel="noopener">License</a>
+  </span>
+</footer>
+<script src="main.js" defer></script>
 </body>
 </html>

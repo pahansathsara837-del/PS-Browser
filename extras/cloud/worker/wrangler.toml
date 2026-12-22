@@ -1,0 +1,12 @@
+name = "psb-cloud-worker"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "psb-cloud-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+[vars]
+GITHUB_REPO = "pahansathsara837-del/PS-Browser"
+JSDELIVR_BASE = "https://cdn.jsdelivr.net/gh/pahansathsara837-del/PS-Browser@main/remote"
