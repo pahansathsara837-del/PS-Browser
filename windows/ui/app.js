@@ -282,6 +282,8 @@ function renderNav() {
   pill.hidden = !a.updateReady;
   pill.textContent = a.updateReady ? `Restart for ${a.updateReady}` : '';
   $('#fold').title = state.settings.folded ? 'Show tabs (Ctrl+B)' : 'Hide tabs (Ctrl+B)';
+  $('#fold').classList.toggle('on', !!state.settings.folded);
+  $('#layout-btn')?.classList.toggle('on', state.settings.layout === 'horizontal');
   const rs = $('#rail-shield');
   rs.classList.toggle('active', !off && !paused);
   rs.classList.toggle('off', off || paused);
@@ -1741,3 +1743,8 @@ $('#chips-reset')?.addEventListener('click', () => {
 });
 $('#settings-btn')?.addEventListener('click', () => setTimeout(renderChipsEditor, 50));
 renderChipsEditor();
+
+// --- Global [data-close] handler for all overlays (Bookmarks, Passwords, Extensions, History, Downloads, Settings) ---
+document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-close]')) closeOverlay();
+});
