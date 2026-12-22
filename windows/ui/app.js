@@ -1619,3 +1619,61 @@ host?.addEventListener('message', (e) => {
   }
 });
 send({ t: 'ext', op: 'list' });
+
+// --- Find in Page (Ctrl+F), Print (Ctrl+P), and History Manager (Ctrl+H) ---
+function toggleFind(show) {
+  const bar = $('#find-bar');
+  if (!bar) return;
+  bar.hidden = !show;
+  if (show) {
+    $('#find-input').focus();
+    $('#find-input').select();
+  }
+}
+$('#find-open-btn')?.addEventListener('click', () => toggleFind($('#find-bar').hidden));
+$('#find-close')?.addEventListener('click', () => toggleFind(false));
+$('#find-next')?.addEventListener('click', () => send({ t: 'find', q: $('#find-input').value, back: false }));
+$('#find-prev')?.addEventListener('click', () => send({ t: 'find', q: $('#find-input').value, back: true }));
+$('#find-input')?.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); send({ t: 'find', q: e.target.value, back: e.shiftKey }); }
+  if (e.key === 'Escape') { e.preventDefault(); toggleFind(false); }
+});
+
+function openHistoryPanel() {
+  if (overlay && overlay !== 'history') closeSections();
+  overlay = 'history';
+  app.classList.add('dim');
+  send({ t: 'hide' });
+  send({ t: 'complete', seq: ++completeSeq, q: '' });
+  reveal($('#history'));
+  renderHistoryPanel();
+}
+function renderHistoryPanel() {
+  const q = ($('#hist-search')?.value || '').trim().toLowerCase();
+  const list = (hist || []).filter((h) => !q || (h.title || '').toLowerCase().includes(q) || (h.url || '').toLowerCase().includes(q));
+  $('#hist-empty').hidden = list.length > 0;
+  $('#hist-list').innerHTML = list.slice(0, 100).map((h) =>
+    `<li class="hist-row" data-hurl="${esc(h.url)}"><div class="bm-info"><span class="hist-ttl">${esc(h.title || h.url)}</span><span class="hist-url">${esc(h.url)}</span></div></li>`
+  ).join('');
+}
+$('#hist-open-btn')?.addEventListener('click', openHistoryPanel);
+$('#hist-search')?.addEventListener('input', renderHistoryPanel);
+$('#hist-list')?.addEventListener('click', (e) => {
+  const row = e.target.closest('.hist-row');
+  if (!row) return;
+  const u = row.dataset.hurl;
+  closeOverlay();
+  if (u) send({ t: 'nav', input: u, mode: 'new' });
+});
+$('#hist-clear-btn')?.addEventListener('click', () => {
+  send({ t: 'clearHistory' });
+  hist = [];
+  renderHistoryPanel();
+});
+$('#history')?.addEventListener('pointerdown', (e) => { if (e.target.id === 'history') closeOverlay(); });
+
+document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey && e.key.toLowerCase() === 'f') { e.preventDefault(); toggleFind(true); }
+  if (e.ctrlKey && e.key.toLowerCase() === 'h') { e.preventDefault(); openHistoryPanel(); }
+  if (e.ctrlKey && e.key.toLowerCase() === 'p') { e.preventDefault(); send({ t: 'print' }); }
+});

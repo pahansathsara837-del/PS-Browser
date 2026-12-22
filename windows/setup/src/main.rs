@@ -813,14 +813,101 @@ mod win {
             .map_err(|e| format!("Cannot write psb.exe (close PS Browser if running): {e}"))?;
 
         if let Some(loader) = WEBVIEW_LOADER {
-            set_status("Installing WebView2Loader.dll...", 65);
+            set_status("Installing WebView2Loader.dll...", 60);
             let _ = std::fs::write(dir.join("WebView2Loader.dll"), loader);
         }
+
+        set_status("Installing browser resources & extensions folder...", 72);
+        let res_dir = dir.join("resources");
+        let _ = std::fs::create_dir_all(&res_dir);
+        let _ = std::fs::create_dir_all(dir.join("extensions"));
+        let _ = std::fs::write(
+            res_dir.join("shield-rules.json"),
+            include_bytes!("../../../shared/shield/fallback-rules.json"),
+        );
+        let _ = std::fs::write(
+            res_dir.join("tracking-params.json"),
+            include_bytes!("../../../shared/privacy/tracking-params.json"),
+        );
+        let _ = std::fs::write(
+            res_dir.join("debounce.json"),
+            include_bytes!("../../../shared/privacy/debounce.json"),
+        );
+        let _ = std::fs::write(res_dir.join("VERSION.txt"), env!("CARGO_PKG_VERSION"));
+        let _ = std::fs::write(
+            res_dir.join("README.txt"),
+            "PS Browser Premium\r\nFast. Private. Beautifully Yours.\r\nDrop unpacked WebView2 extensions into ..\\extensions\\\r\n",
+        );
 
         if register {
             set_status("Registering Windows browser & file handlers...", 80);
             let _ = std::process::Command::new(&exe_path)
                 .arg("--register")
+                .status();
+            let _ = std::process::Command::new("reg")
+                .args([
+                    "add",
+                    r"HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\PSBrowser",
+                    "/v",
+                    "DisplayName",
+                    "/t",
+                    "REG_SZ",
+                    "/d",
+                    "PS Browser",
+                    "/f",
+                ])
+                .status();
+            let _ = std::process::Command::new("reg")
+                .args([
+                    "add",
+                    r"HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\PSBrowser",
+                    "/v",
+                    "DisplayVersion",
+                    "/t",
+                    "REG_SZ",
+                    "/d",
+                    env!("CARGO_PKG_VERSION"),
+                    "/f",
+                ])
+                .status();
+            let _ = std::process::Command::new("reg")
+                .args([
+                    "add",
+                    r"HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\PSBrowser",
+                    "/v",
+                    "Publisher",
+                    "/t",
+                    "REG_SZ",
+                    "/d",
+                    "PS Browser",
+                    "/f",
+                ])
+                .status();
+            let _ = std::process::Command::new("reg")
+                .args([
+                    "add",
+                    r"HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\PSBrowser",
+                    "/v",
+                    "DisplayIcon",
+                    "/t",
+                    "REG_SZ",
+                    "/d",
+                    &exe_path.to_string_lossy(),
+                    "/f",
+                ])
+                .status();
+            let _ = std::process::Command::new("reg")
+                .args([
+                    "add",
+                    r"HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\PSBrowser",
+                    "/v",
+                    "InstallLocation",
+                    "/t",
+                    "REG_SZ",
+                    "/d",
+                    &dir.to_string_lossy(),
+                    "/f",
+                ])
                 .status();
         }
 

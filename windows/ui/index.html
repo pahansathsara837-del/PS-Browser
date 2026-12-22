@@ -99,9 +99,11 @@
 
   <nav id="foot" aria-label="Browser tools">
     <button class="ib" id="bm-open-btn" title="Bookmarks"><svg><use href="#i-bookmark"/></svg></button>
+    <button class="ib" id="hist-open-btn" title="History (Ctrl+H)"><svg><use href="#i-clock"/></svg></button>
     <button class="ib" id="pw-btn" title="Passwords (Ctrl+Shift+L)"><svg><use href="#i-key"/></svg></button>
     <button class="ib" id="rail-shield" title="Privacy Shield"><svg><use href="#i-shield"/></svg></button>
     <button class="ib" id="dl-btn" title="Downloads (Ctrl+J)"><svg><use href="#i-down"/></svg></button>
+    <button class="ib" id="find-open-btn" title="Find in page (Ctrl+F)"><svg><use href="#i-search"/></svg></button>
     <button class="ib" id="rail-reader" title="Reader mode (F9)"><svg><use href="#i-book"/></svg></button>
     <span class="grow"></span>
     <button class="ib" id="shot-btn" title="Screenshot (Ctrl+Shift+X)"><svg><use href="#i-camera"/></svg></button>
@@ -343,6 +345,29 @@
           <svg><use href="#i-down"/></svg>
           <p>No downloads yet.</p>
           <p class="note">Files you download will appear here with progress and quick actions.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="find-bar" class="find-bar" hidden>
+    <svg><use href="#i-search"/></svg>
+    <input id="find-input" placeholder="Find in page..." spellcheck="false" autocomplete="off">
+    <button type="button" class="ib" id="find-prev" title="Previous (Shift+Enter)"><svg><use href="#i-up"/></svg></button>
+    <button type="button" class="ib" id="find-next" title="Next (Enter)"><svg><use href="#i-down"/></svg></button>
+    <button type="button" class="ib" id="find-close" title="Close (Esc)"><svg><use href="#i-x"/></svg></button>
+  </div>
+
+  <section id="history" class="overlay" hidden>
+    <div class="panel wide">
+      <header><h2>History</h2><div class="dl-head-acts"><button class="btn danger" id="hist-clear-btn">Clear all</button><button class="ib" data-close title="Close (Esc)"><svg><use href="#i-x"/></svg></button></div></header>
+      <div class="pw-bar"><label class="pw-search"><svg><use href="#i-search"/></svg><input id="hist-search" placeholder="Search history..." spellcheck="false" autocomplete="off"></label></div>
+      <div class="panel-body">
+        <ul id="hist-list"></ul>
+        <div id="hist-empty" class="pw-empty" hidden>
+          <svg><use href="#i-clock"/></svg>
+          <p>No browsing history yet.</p>
+          <p class="note">Pages you visit will appear here.</p>
         </div>
       </div>
     </div>

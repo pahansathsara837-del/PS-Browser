@@ -804,6 +804,23 @@ fn on_message(app: &mut App, v: Value) {
             app.save_history();
             toast(app, "History cleared");
         }
+        "find" => {
+            let q = v["q"].as_str().unwrap_or_default();
+            let back = v["back"].as_bool().unwrap_or(false);
+            if let Ok(lit) = serde_json::to_string(q) {
+                let script = format!("window.find({lit}, false, {back}, true, false, true, false)");
+                page::with_wv(app, |wv| {
+                    let h = windows::core::HSTRING::from(script);
+                    unsafe { wv.ExecuteScript(&h, None) }
+                });
+            }
+        }
+        "print" => {
+            page::with_wv(app, |wv| {
+                let h = windows::core::HSTRING::from("window.print()");
+                unsafe { wv.ExecuteScript(&h, None) }
+            });
+        }
         "open" => {
             if let Some(url) = v["url"].as_str().filter(|u| u.starts_with("https://")) {
                 app.open(url, true, false);
