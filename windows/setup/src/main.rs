@@ -542,7 +542,7 @@ mod win {
                 1 => {
                     text(
                         hdc,
-                        "A fast browser that keeps your browsing to yourself. Block trackers and ads, keep passwords in an encrypted vault, and organise your day in workspaces.",
+                        "A fast browser that keeps your browsing to yourself. Block trackers and ads, keep passwords in an encrypted vault, and browse faster with Aurora.",
                         f.body,
                         c_muted(),
                         r(LEFT, 184, CONTENT_W, 64),
@@ -674,7 +674,7 @@ mod win {
                     let items = [
                         "Privacy Shield and cookie auto-reject",
                         "Encrypted password vault",
-                        "Workspaces and a start page that is yours",
+                        "Aurora start page, Privacy Shield, and unpacked extensions",
                     ];
                     for (i, it) in items.iter().enumerate() {
                         text(

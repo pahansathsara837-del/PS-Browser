@@ -273,6 +273,11 @@
         <div class="row"><label>Default browser</label><button class="btn" id="default-btn">Open Windows settings</button></div>
         <div class="row"><label>History</label><button class="btn danger" id="clear-history">Clear</button></div>
 
+        <h3>Top Bar Quick Chips</h3>
+        <p class="note">Customize the quick site buttons shown in the top bar (e.g. ChatGPT, YouTube, Google).</p>
+        <div id="chips-editor" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"></div>
+        <div class="row"><button type="button" class="btn" id="chips-add">+ Add chip</button><button type="button" class="btn" id="chips-reset">Reset defaults</button></div>
+
         <h3>Backup</h3>
         <div class="row"><label>Shortcuts, notes, bookmarks</label><span class="row-btns"><button class="btn" id="backup-copy">Copy</button><button class="btn" id="backup-restore">Restore</button></span></div>
         <p class="note">Copy puts a backup on your clipboard as text. Restore reads one back from the clipboard. Passwords are never included.</p>

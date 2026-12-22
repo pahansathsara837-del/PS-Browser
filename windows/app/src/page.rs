@@ -464,6 +464,7 @@ fn configure(
         s.SetAreDevToolsEnabled(true)?;
         s.SetIsStatusBarEnabled(true)?;
         s.SetIsZoomControlEnabled(true)?;
+        let _ = s.SetIsBuiltInErrorPageEnabled(false);
         // Void keeps passwords itself; the engine's own store stays off.
         if let Ok(s4) = s.cast::<ICoreWebView2Settings4>() {
             s4.SetIsPasswordAutosaveEnabled(false)?;
@@ -639,6 +640,19 @@ fn configure(
                     .as_ref()
                     .map(|w| web::take(|p| w.DocumentTitle(p)))
                     .unwrap_or_default();
+                if !ok
+                    && status != COREWEBVIEW2_WEB_ERROR_STATUS_OPERATION_CANCELED
+                    && !url.is_empty()
+                    && !url.starts_with("about:")
+                    && !url.starts_with("data:")
+                    && let Some(w) = &wv
+                {
+                    let err_html = psb_error_page(&url, status.0);
+                    let h = windows::core::HSTRING::from(err_html);
+                    unsafe {
+                        let _ = w.NavigateToString(&h);
+                    }
+                }
                 app::run(move |app| {
                     let private = match app.tab_mut(id) {
                         Some(t) => {
@@ -1365,4 +1379,48 @@ pub fn toggle_reader(app: &mut App) {
     unsafe {
         let _ = wv.ExecuteScript(&web::hs(script), &h);
     }
+}
+
+fn psb_error_page(url: &str, code: i32) -> String {
+    let esc_url = url
+        .replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;");
+    format!(
+        r#"<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Can't reach page - PS Browser</title>
+<style>
+  :root {{ --bg:#09090f; --panel:rgba(23,23,34,.85); --border:rgba(255,255,255,.1); --text:#f6f5fa; --muted:#a5a3b2; --accent:#f52d63; --accent2:#9556ff; }}
+  * {{ box-sizing:border-box; margin:0; padding:0; }}
+  body {{ min-height:100vh; display:grid; place-items:center; background:radial-gradient(circle at 25% 30%, rgba(245,45,99,.22), transparent 50%), radial-gradient(circle at 78% 70%, rgba(149,86,255,.22), transparent 50%), var(--bg); color:var(--text); font-family:"Segoe UI",system-ui,sans-serif; padding:24px; }}
+  .card {{ max-width:480px; width:100%; background:var(--panel); border:1px solid var(--border); border-radius:20px; padding:32px; backdrop-filter:blur(20px); box-shadow:0 24px 64px rgba(0,0,0,.55); }}
+  .logo {{ display:inline-flex; align-items:center; gap:10px; font-weight:800; font-size:15px; margin-bottom:20px; }}
+  .mark {{ width:32px; height:32px; border-radius:10px; display:grid; place-items:center; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; }}
+  h1 {{ font-size:22px; font-weight:700; margin-bottom:10px; }}
+  p {{ color:var(--muted); font-size:14px; line-height:1.55; margin-bottom:18px; word-break:break-word; }}
+  .code {{ font:12px Consolas,monospace; color:#c4b5fd; background:rgba(149,86,255,.15); padding:4px 10px; border-radius:999px; display:inline-block; margin-bottom:22px; }}
+  .acts {{ display:flex; gap:10px; }}
+  button {{ border:0; border-radius:11px; padding:10px 18px; font:600 13.5px "Segoe UI",sans-serif; cursor:pointer; }}
+  .retry {{ background:linear-gradient(90deg,var(--accent),var(--accent2)); color:#fff; }}
+  .back {{ background:rgba(255,255,255,.08); color:var(--text); border:1px solid var(--border); }}
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo"><span class="mark">PS</span><span>PS Browser</span></div>
+    <h1>This site can't be reached</h1>
+    <p>PS Browser couldn't connect to <strong>{esc_url}</strong>. Check your internet connection, DNS, or firewall settings and try again.</p>
+    <div class="code">PSB_NET_ERROR ({code})</div>
+    <div class="acts">
+      <button class="retry" onclick="location.replace('{esc_url}')">Try again</button>
+      <button class="back" onclick="history.back()">Go back</button>
+    </div>
+  </div>
+</body>
+</html>"#
+    )
 }

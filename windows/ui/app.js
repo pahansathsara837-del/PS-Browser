@@ -1264,8 +1264,15 @@ function brandIcon(url, name) {
 function renderChips() {
   const box = $('#chips');
   if (!box) return;
-  const bm = (state.settings.bookmarks || []).slice(0, 3).map((b) => ({ name: b.title, url: b.url }));
-  const list = bm.length ? bm : (state.settings.shortcuts || []).slice(0, 3);
+  let list = [];
+  try {
+    const custom = JSON.parse(localStorage.getItem('psb_top_chips') || 'null');
+    if (Array.isArray(custom) && custom.length) list = custom.slice(0, 4);
+  } catch { /* ignore */ }
+  if (!list.length) {
+    const bm = (state.settings.bookmarks || []).slice(0, 3).map((b) => ({ name: b.title, url: b.url }));
+    list = bm.length ? bm : (state.settings.shortcuts || []).slice(0, 3);
+  }
   const sig = JSON.stringify(list);
   if (box.dataset.sig === sig) return;
   box.dataset.sig = sig;
@@ -1677,3 +1684,65 @@ document.addEventListener('keydown', (e) => {
   if (e.ctrlKey && e.key.toLowerCase() === 'h') { e.preventDefault(); openHistoryPanel(); }
   if (e.ctrlKey && e.key.toLowerCase() === 'p') { e.preventDefault(); send({ t: 'print' }); }
 });
+
+// --- Keep WebView2 bounds synced whenever #slot resizes (fixes tab strip overlap in windowed mode) ---
+if (typeof ResizeObserver !== 'undefined' && $('#slot')) {
+  new ResizeObserver(() => requestAnimationFrame(reportLayout)).observe($('#slot'));
+}
+
+// --- Top Bar Quick Chips Editor in Settings ---
+function getTopChips() {
+  try {
+    const custom = JSON.parse(localStorage.getItem('psb_top_chips') || 'null');
+    if (Array.isArray(custom) && custom.length) return custom;
+  } catch { /* ignore */ }
+  const bm = (state.settings.bookmarks || []).slice(0, 3).map((b) => ({ name: b.title, url: b.url }));
+  return bm.length ? bm : (state.settings.shortcuts || []).slice(0, 3);
+}
+function renderChipsEditor() {
+  const ed = $('#chips-editor');
+  if (!ed) return;
+  const list = getTopChips();
+  ed.innerHTML = list.map((c, i) =>
+    `<div style="display:flex;gap:6px;align-items:center">
+      <input class="field" data-chip-name="${i}" value="${esc(c.name || '')}" placeholder="Name" style="width:110px">
+      <input class="field" data-chip-url="${i}" value="${esc(c.url || '')}" placeholder="https://..." style="flex:1">
+      <button type="button" class="ib" data-chip-del="${i}" title="Remove">${svg('x')}</button>
+    </div>`
+  ).join('');
+}
+$('#chips-editor')?.addEventListener('input', () => {
+  const list = [];
+  $$('#chips-editor [data-chip-name]').forEach((inp, i) => {
+    const name = inp.value.trim();
+    const url = $(`#chips-editor [data-chip-url="${i}"]`)?.value.trim() || '';
+    if (name || url) list.push({ name: name || hostFromUrl(url), url: /^[a-z]+:\/\//i.test(url) ? url : `https://${url}` });
+  });
+  localStorage.setItem('psb_top_chips', JSON.stringify(list));
+  renderChips();
+});
+$('#chips-editor')?.addEventListener('click', (e) => {
+  const del = e.target.closest('[data-chip-del]');
+  if (!del) return;
+  const list = getTopChips();
+  list.splice(Number(del.dataset.chipDel), 1);
+  localStorage.setItem('psb_top_chips', JSON.stringify(list));
+  renderChipsEditor();
+  renderChips();
+});
+$('#chips-add')?.addEventListener('click', () => {
+  const list = getTopChips();
+  if (list.length >= 4) return toast('Maximum 4 top chips');
+  list.push({ name: 'ChatGPT', url: 'https://chatgpt.com' });
+  localStorage.setItem('psb_top_chips', JSON.stringify(list));
+  renderChipsEditor();
+  renderChips();
+});
+$('#chips-reset')?.addEventListener('click', () => {
+  localStorage.removeItem('psb_top_chips');
+  renderChipsEditor();
+  renderChips();
+  toast('Top bar chips reset');
+});
+$('#settings-btn')?.addEventListener('click', () => setTimeout(renderChipsEditor, 50));
+renderChipsEditor();
